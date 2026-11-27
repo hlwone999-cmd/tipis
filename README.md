@@ -2,6 +2,13 @@
   <img src="docs/banner.png" alt="TIPIS — foto jadi PDF tipis, tanpa internet" width="100%">
 </p>
 
+<p align="center">
+  <a href="https://github.com/hlwone999-cmd/tipis/actions/workflows/android.yml"><img alt="Android CI" src="https://github.com/hlwone999-cmd/tipis/actions/workflows/android.yml/badge.svg"></a>
+  <a href="https://github.com/hlwone999-cmd/tipis/releases"><img alt="Release" src="https://img.shields.io/github/v/release/hlwone999-cmd/tipis?color=C9F24B&amp;label=release"></a>
+  <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-0E1116?logo=android&amp;logoColor=C9F24B">
+  <img alt="APK" src="https://img.shields.io/badge/APK-2.25%20MB-C9F24B?labelColor=0E1116">
+</p>
+
 # TIPIS
 
 **Foto jadi PDF tipis. Tanpa internet, tanpa iklan, tanpa akun.**
