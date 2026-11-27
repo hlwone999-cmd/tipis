@@ -23,6 +23,8 @@ public final class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.Ho
 
         void onShare(PdfStore.PdfFile file);
 
+        void onRename(PdfStore.PdfFile file);
+
         void onDelete(PdfStore.PdfFile file);
     }
 
@@ -60,6 +62,12 @@ public final class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.Ho
                 listener.onShare(items.get(pos));
             }
         });
+        holder.rename.setOnClickListener(v -> {
+            int pos = holder.getBindingAdapterPosition();
+            if (pos != RecyclerView.NO_POSITION) {
+                listener.onRename(items.get(pos));
+            }
+        });
         holder.delete.setOnClickListener(v -> {
             int pos = holder.getBindingAdapterPosition();
             if (pos != RecyclerView.NO_POSITION) {
@@ -77,6 +85,7 @@ public final class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.Ho
         final TextView name;
         final TextView meta;
         final ImageButton share;
+        final ImageButton rename;
         final ImageButton delete;
 
         Holder(@NonNull View itemView) {
@@ -84,6 +93,7 @@ public final class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.Ho
             name = itemView.findViewById(R.id.tvName);
             meta = itemView.findViewById(R.id.tvMeta);
             share = itemView.findViewById(R.id.btnShare);
+            rename = itemView.findViewById(R.id.btnRename);
             delete = itemView.findViewById(R.id.btnDelete);
         }
     }

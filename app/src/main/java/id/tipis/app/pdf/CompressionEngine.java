@@ -15,10 +15,11 @@ import java.util.concurrent.Executors;
 
 import id.tipis.app.R;
 import id.tipis.app.data.PdfStore;
+import id.tipis.app.model.PhotoItem;
 import id.tipis.app.util.BitmapLoader;
 import id.tipis.app.util.Fmt;
 
-/** Orkestrasi: foto -> kompres -> PDF -> simpan ke Downloads. */
+/** Orkestrasi: foto -> filter -> kompres -> PDF -> simpan ke Downloads. */
 public final class CompressionEngine {
 
     public static final class Result {
@@ -28,7 +29,7 @@ public final class CompressionEngine {
         public final int pages;
         public final int targetBytes;
 
-        Result(Uri uri, String name, long sizeBytes, int pages, int targetBytes) {
+        public Result(Uri uri, String name, long sizeBytes, int pages, int targetBytes) {
             this.uri = uri;
             this.name = name;
             this.sizeBytes = sizeBytes;
@@ -59,14 +60,14 @@ public final class CompressionEngine {
     private CompressionEngine() {
     }
 
-    public static void run(Context context, List<Uri> uris, int targetBytes, boolean a4,
+    public static void run(Context context, List<PhotoItem> photos, JobOptions options,
                            Callback callback) {
         final Context app = context.getApplicationContext();
         final Handler main = new Handler(Looper.getMainLooper());
 
         EXECUTOR.execute(() -> {
             try {
-                Result result = process(app, uris, targetBytes, a4,
+                Result result = process(app, photos, options,
                         (completed, total) -> main.post(() -> callback.onProgress(completed, total)));
                 main.post(() -> callback.onSuccess(result));
             } catch (Throwable t) {
@@ -77,38 +78,39 @@ public final class CompressionEngine {
         });
     }
 
-    private static Result process(Context app, List<Uri> uris, int targetBytes, boolean a4,
+    private static Result process(Context app, List<PhotoItem> photos, JobOptions options,
                                   Progress progress) throws IOException {
-        if (uris.isEmpty()) {
+        if (photos.isEmpty()) {
             throw new IOException("Tidak ada foto");
         }
 
-        int total = uris.size();
+        int total = photos.size();
+        int targetBytes = options.targetBytes;
         int perPageBudget = targetBytes > 0
                 ? Math.max(5000, (int) ((targetBytes * 0.96d - 2500d) / total) - 700)
                 : -1;
 
+        String fileName = Fmt.pdfName(options.fileName, Fmt.newFileName());
         byte[] pdf = null;
-        String fileName = Fmt.newFileName();
+
         for (int attempt = 0; attempt < 2; attempt++) {
-            List<PdfBuilder.Page> pages = new ArrayList<>(total);
+            PdfBuilder builder = new PdfBuilder(options.pageMode, options.marginPt, fileName);
             for (int i = 0; i < total; i++) {
-                int maxSide = a4 ? 2000 : 2400;
-                android.graphics.Bitmap bitmap = BitmapLoader.load(app, uris.get(i), maxSide);
+                PhotoItem photo = photos.get(i);
+                android.graphics.Bitmap bitmap = BitmapLoader.load(app, photo.uri, 2000);
+                if (photo.rotation != 0) {
+                    bitmap = BitmapLoader.rotateBy(bitmap, photo.rotation);
+                }
+                bitmap = ImageFilters.apply(bitmap, options.filter);
                 try {
                     byte[] jpeg = perPageBudget > 0
                             ? JpegCompressor.compressToBudget(bitmap, perPageBudget)
                             : JpegCompressor.encode(bitmap, 85);
-                    pages.add(new PdfBuilder.Page(jpeg, bitmap.getWidth(), bitmap.getHeight()));
+                    builder.addPage(jpeg, bitmap.getWidth(), bitmap.getHeight());
                 } finally {
                     bitmap.recycle();
                 }
                 progress.onPage(i + 1, total);
-            }
-
-            PdfBuilder builder = new PdfBuilder(a4, fileName);
-            for (PdfBuilder.Page page : pages) {
-                builder.addPage(page.jpeg, page.width, page.height);
             }
             pdf = builder.build();
 
@@ -123,9 +125,8 @@ public final class CompressionEngine {
             throw new IOException("PDF kosong");
         }
 
-        String requestedName = fileName;
-        Uri uri = PdfStore.save(app, pdf, requestedName);
-        String actualName = PdfStore.displayName(app, uri, requestedName);
+        Uri uri = PdfStore.save(app, pdf, fileName);
+        String actualName = PdfStore.displayName(app, uri, fileName);
         return new Result(uri, actualName, pdf.length, total, targetBytes);
     }
 

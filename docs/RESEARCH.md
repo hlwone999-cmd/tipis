@@ -59,10 +59,65 @@ Kesimpulan: klaim "offline" sudah dipakai, tetapi **belum dibuktikan**. Pemain y
 - Angka unduhan bersifat snapshot publik, bukan data internal.
 - Belum ada uji pengguna formal; metrik di PRD adalah target, bukan hasil.
 
+## 7. Matriks celah kompetitor (update v1.1)
+
+Dibandingkan tiga pembanding utama di Play Store (27 Nov 2026):
+
+| Fitur | iLovePDF | PDF Small | PDF Compressor 100KB | **TIPIS v1.1** |
+|---|---|---|---|---|
+| Download | 10 jt+ | 500 rb+ | 100+ | — |
+| Harga | Langganan (review: tagihan tak sengaja Rp654 rb) | Gratis + iklan | Gratis + iklan | **Gratis, tanpa iklan** |
+| Kompres PDF yang sudah ada | ✅ | ✅ | ✅ | ✅ |
+| Target byte presisi (100/200 KB) | Preset | Slider persen | ✅ | ✅ + custom KB |
+| Foto → PDF | ✅ | ✅ | ✅ | ✅ |
+| Gabung PDF | ✅ | ❌ | ✅ | ✅ (raster, offline) |
+| Pisah PDF | ✅ | ❌ | ✅ | ✅ (rentang halaman) |
+| Filter hitam-putih / abu-abu | via scan | ❌ | ❌ | ✅ |
+| Ukuran halaman A4/F4/Letter/Legal | sebagian | ❌ | ❌ | ✅ |
+| Margin & rotasi foto | ✅ | ❌ | sebagian | ✅ |
+| Pratinjau hasil | ✅ | ✅ | ✅ | ✅ |
+| Ganti nama file | ✅ | ✅ | ✅ | ✅ |
+| OCR | ✅ | ❌ | ❌ | ❌ (roadmap) |
+| Password / watermark / nomor halaman | ✅ | ❌ | ✅ | ❌ (roadmap) |
+| Anotasi / tanda tangan | ✅ | ❌ | ✅ | ❌ (roadmap) |
+| Office ↔ PDF / PDF → JPG | ✅ | PDF→JPG? | ✅ | ❌ (roadmap) |
+| Klaim 100% offline | ❌ (cloud) | ✅ | ✅ | ✅ **dibuktikan tanpa izin INTERNET** |
+| Data dikumpulkan | Info pribadi, aktivitas | Tidak ada | Aktivitas, ID perangkat | **Tidak ada** |
+| Ukuran APK | puluhan MB | ~20–30 MB | ~15–20 MB | **2,31 MB** |
+
+### 7.1 Celah yang diambil TIPIS
+
+1. **Kompres PDF lama** — kebutuhan #1 pengguna, sebelumnya tidak ada di TIPIS.
+2. **Target byte, bukan persen** — review PDF Small mengeluh hasil blur meski hanya menurunkan 3%; TIPIS memilih kualitas tertinggi yang masih muat target.
+3. **Gabung/pisah tanpa upload** — kompetitor melakukannya di cloud atau dengan iklan.
+4. **Filter dokumen & ukuran kertas lokal (F4)** — kebutuhan administrasi Indonesia yang jarang disentuh aplikasi luar.
+5. **Kepercayaan** — tidak ada langganan, iklan, akun, atau INTERNET; ini jawaban langsung atas review "sudah bayar premium tapi tidak terbuka".
+
+### 7.2 Celah yang belum diambil (dan alasannya)
+
+| Celah | Alasan belum |
+|---|---|
+| OCR | Butuh model ML (belasan MB) dan waktu proses besar; bertentangan dengan APK 2 MB dan HP 2 GB |
+| Password protect | Implementasi kriptografi PDF rawan bug; lebih baik tidak ada daripada salah |
+| Watermark / nomor halaman | Nilai tambah kecil untuk pekerjaan "upload berkas"; bisa menyusul |
+| Anotasi / tanda tangan | Butuh editor kanvas + model dokumen; di luar cakupan MVP |
+| Office ↔ PDF | Butuh engine konversi proprietary/berat |
+| Batch kompres banyak file | Bisa ditambahkan setelah mesin antrean stabil |
+| PDF → JPG | Mudah secara teknis (PdfRenderer), tetapi belum menjadi prioritas pengguna |
+
+### 7.3 Kelemahan kompetitor yang bisa dieksploitasi di konten
+
+- "Gratis" tetapi iklan menutupi tombol → TIPIS tanpa iklan.
+- "Premium" dengan tagihan tak sengaja → TIPIS tidak punya pembelian.
+- "Offline" tetapi mengumpulkan ID perangkat → TIPIS tidak punya izin internet.
+- APK 20–100 MB → TIPIS 2,31 MB, bisa dikirim lewat WhatsApp.
+
 ## Sumber
 
 - https://play.google.com/store/search?q=compress%20pdf%20offline&c=apps
 - https://play.google.com/store/apps/details?id=com.pravoltlabs.pdf100kb
+- https://play.google.com/store/apps/details?id=com.ilovepdf.www
+- https://play.google.com/store/apps/details?id=com.awesomedev.compress_pdf
 - https://sscasn.bkn.go.id
 - https://www.detik.com/jabar/jabar-gaskeun/d-8770884/pendaftaran-cpns-2026-dibuka-27-november-catat-jadwal-lengkap-seleksinya
 - https://www.cnnindonesia.com/edukasi/20261109104913-561-1424845/rekrutmen-cpns-2026-segera-dibuka-catat-jadwal-dan-cara-daftarnya

@@ -17,6 +17,7 @@ import java.util.List;
 
 import id.tipis.app.data.PdfStore;
 import id.tipis.app.ui.HistoryAdapter;
+import id.tipis.app.util.InputDialog;
 import id.tipis.app.util.PdfIntents;
 
 /** Riwayat PDF di Download/Tipis. */
@@ -76,6 +77,35 @@ public final class HistoryActivity extends AppCompatActivity implements HistoryA
         if (!PdfIntents.share(this, file.uri)) {
             Toast.makeText(this, R.string.toast_share_failed, Toast.LENGTH_SHORT).show();
         }
+    }
+
+    @Override
+    public void onRename(PdfStore.PdfFile file) {
+        String base = file.name.toLowerCase(java.util.Locale.US).endsWith(".pdf")
+                ? file.name.substring(0, file.name.length() - 4) : file.name;
+        InputDialog.show(this,
+                getString(R.string.rename_title),
+                getString(R.string.rename_hint),
+                base,
+                getString(R.string.filename_helper),
+                android.text.InputType.TYPE_CLASS_TEXT,
+                value -> {
+                    if (value.trim().isEmpty()) {
+                        return getString(R.string.filename_error_empty);
+                    }
+                    if (value.trim().length() > 60) {
+                        return getString(R.string.filename_error_long);
+                    }
+                    return null;
+                },
+                value -> {
+                    if (PdfStore.rename(this, file.uri, value)) {
+                        Toast.makeText(this, R.string.rename_done, Toast.LENGTH_SHORT).show();
+                        reload();
+                    } else {
+                        Toast.makeText(this, R.string.rename_failed, Toast.LENGTH_SHORT).show();
+                    }
+                });
     }
 
     @Override

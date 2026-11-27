@@ -6,14 +6,14 @@
   <a href="https://github.com/hlwone999-cmd/tipis/actions/workflows/android.yml"><img alt="Android CI" src="https://github.com/hlwone999-cmd/tipis/actions/workflows/android.yml/badge.svg"></a>
   <a href="https://github.com/hlwone999-cmd/tipis/releases"><img alt="Release" src="https://img.shields.io/github/v/release/hlwone999-cmd/tipis?color=C9F24B&amp;label=release"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-0E1116?logo=android&amp;logoColor=C9F24B">
-  <img alt="APK" src="https://img.shields.io/badge/APK-2.25%20MB-C9F24B?labelColor=0E1116">
+  <img alt="APK" src="https://img.shields.io/badge/APK-2.31%20MB-C9F24B?labelColor=0E1116">
 </p>
 
 # TIPIS
 
 **Foto jadi PDF tipis. Tanpa internet, tanpa iklan, tanpa akun.**
 
-TIPIS adalah aplikasi Android yang mengubah foto dokumen (KTP, ijazah, struk, tugas) menjadi **satu PDF** dengan ukuran yang bisa ditentukan: **100 KB, 200 KB, 500 KB, 1 MB, atau bebas**. Semua diproses di dalam HP.
+TIPIS mengubah foto dokumen (KTP, ijazah, struk, tugas) menjadi **satu PDF** dengan ukuran yang bisa ditentukan, dan **mengompres / menggabung / memisah PDF yang sudah ada**. Semua diproses di dalam HP: **100 KB, 200 KB, 500 KB, 1 MB, atau custom**.
 
 > Dibuat untuk momen yang bikin panik: portal CPNS/lamaran meminta PDF di bawah 200 KB, file scan-mu 4 MB, dan kamu sedang tidak punya kuota.
 
@@ -27,8 +27,8 @@ TIPIS adalah aplikasi Android yang mengubah foto dokumen (KTP, ijazah, struk, tu
 | Izin | Kamera, storage, internet | **0 izin** |
 | Iklan | Ya | **Tidak ada** |
 | Akun | Sering wajib | **Tidak perlu** |
-| Target ukuran | Perkiraan | **Byte-level, 100/200/500 KB** |
-| Ukuran APK | 30–100 MB | **2,25 MB** |
+| Target ukuran | Perkiraan | **Byte-level, 100/200/500 KB + custom** |
+| Ukuran APK | 30–100 MB | **2,31 MB** |
 
 **Bukti, bukan klaim:** `AndroidManifest.xml` proyek ini tidak memiliki `android.permission.INTERNET`. Kamu bisa cek sendiri di *Pengaturan → Aplikasi → TIPIS → Izin* — tidak ada izin sistem apa pun.
 
@@ -36,16 +36,25 @@ TIPIS adalah aplikasi Android yang mengubah foto dokumen (KTP, ijazah, struk, tu
 
 ---
 
-## Fitur (v1.0)
+## Fitur (v1.1)
 
-- Pilih hingga **10 foto** dari galeri (Photo Picker) atau kamera.
-- **Atur urutan** halaman dan hapus foto sebelum diproses.
-- **Target ukuran PDF** presisi: 100 KB / 200 KB / 500 KB / 1 MB / bebas.
-- **Ukuran halaman** A4 atau seukuran foto.
-- Kompresi adaptif: kualitas JPEG dicari otomatis, dimensi diperkecil bila perlu.
+### Foto → PDF
+- Pilih hingga **10 foto** dari galeri atau kamera, atur urutan, hapus, dan **putar 90°** per foto.
+- **Target ukuran PDF** presisi: 100 KB / 200 KB / 500 KB / 1 MB / custom (20 KB–100 MB).
+- **Ukuran halaman**: Auto, A4, **F4**, Letter, Legal. Margin: tanpa / kecil / normal.
+- **Filter dokumen**: warna, abu-abu, hitam-putih, atau cerah.
+- **Nama file kustom** dengan sanitasi otomatis.
+
+### Alat PDF (baru di v1.1)
+- **Kompres PDF** yang sudah ada ke target byte — tanpa upload.
+- **Gabung PDF** (2+ file) dan **pisah PDF** dengan rentang halaman (`1-3, 5`).
+- Halaman dirender ulang secara lokal; maksimal 60 halaman per proses.
+- **Pratinjau halaman 1** di layar hasil, dirender langsung dari PDF yang tersimpan.
+
+### Umum
 - Hasil disimpan ke **`Download/Tipis/`** lewat MediaStore (tanpa izin storage).
-- **Bagikan** ke WhatsApp/email, **buka** di viewer PDF, dan **riwayat** PDF.
-- 100% offline. Tidak ada analytics, iklan, atau pelacak.
+- **Bagikan**, **buka**, **ganti nama**, dan **hapus** dari riwayat.
+- 100% offline. Tidak ada analytics, iklan, akun, atau pelacak.
 
 ---
 
@@ -53,9 +62,9 @@ TIPIS adalah aplikasi Android yang mengubah foto dokumen (KTP, ijazah, struk, tu
 
 APK release tersedia di halaman [Releases](../../releases).
 
-- Android **10+** (API 29) · **2,25 MB** (2.360.442 byte)
-- APK ditandatangani; verifikasi dengan `apksigner verify --print-certs tipis-1.0.0.apk`
-- SHA-256: `061FC331D97BD5174CA57FF64B85BBC35A8F173530A790FF6113FCA438CC44E7`
+- Android **10+** (API 29) · **2,31 MB** (2.417.564 byte)
+- APK ditandatangani; verifikasi dengan `apksigner verify --print-certs tipis-1.1.0.apk`
+- SHA-256: `C45AB2FEEF97ABF32857BAEBEC3F67E0F8A148082DA68EC7A9F098423232DE78`
 
 ---
 
@@ -89,9 +98,15 @@ lalu `./gradlew assembleRelease`.
 ```
 Foto (Uri)
   └─ BitmapLoader      decode bertahap + koreksi EXIF + batas 2000 px + latar putih
-      └─ JpegCompressor binary search kualitas 28–90, downscale 18% bila perlu
-          └─ PdfBuilder  PDF 1.4 minimal, JPEG dimasukkan sebagai /DCTDecode
-              └─ MediaStore  Download/Tipis/tipis-YYYYMMDD-HHmm.pdf
+      └─ ImageFilters  warna / abu-abu / hitam-putih / cerah
+          └─ JpegCompressor binary search kualitas 28–90, downscale 18% bila perlu
+              └─ PdfBuilder  PDF 1.4 minimal, JPEG dimasukkan sebagai /DCTDecode
+                  └─ MediaStore  Download/Tipis/tipis-YYYYMMDD-HHmmss.pdf
+
+PDF lama (Uri)
+  └─ PdfRenderer       render 1700 px per halaman (bawaan Android)
+      └─ ImageFilters + JpegCompressor (target byte yang sama)
+          └─ PdfBuilder  halaman baru dengan rasio asli
 ```
 
 Kenapa tidak memakai `PdfDocument` bawaan Android? Karena ia meng-encode ulang bitmap, sehingga ukuran akhir tidak bisa diprediksi. TIPIS menulis PDF sendiri: byte JPEG yang sudah dikompres dimasukkan apa adanya, overhead hanya struktur PDF (± 0,6 KB/halaman). Hasilnya, target 200 KB benar-benar ≤ 200 KB.
@@ -104,18 +119,21 @@ Detail keputusan produk & teknis ada di [docs/PRD.md](docs/PRD.md). Latar belaka
 
 ```
 app/src/main/java/id/tipis/app/
-├── MainActivity.java          # pilih foto, target, progres
-├── ResultActivity.java        # hasil: ukuran, bagikan, buka
-├── HistoryActivity.java       # riwayat PDF
+├── MainActivity.java           # foto, target, filter, ukuran halaman
+├── PdfToolsActivity.java       # kompres / gabung / pisah PDF
+├── ResultActivity.java         # hasil + pratinjau halaman 1
+├── HistoryActivity.java        # riwayat, buka, bagikan, ganti nama, hapus
 ├── pdf/
-│   ├── PdfBuilder.java        # penulis PDF minimal (pure Java)
-│   ├── JpegCompressor.java    # kompresi ke anggaran byte
-│   └── CompressionEngine.java # orkestrasi + simpan
-├── data/PdfStore.java         # MediaStore (tanpa izin)
-├── ui/                        # adapter RecyclerView
-└── util/                      # EXIF, thumbnail, format, intent
-docs/                          # PRD + riset
-tools/PdfProbe.java            # uji PdfBuilder di JVM
+│   ├── PdfBuilder.java         # penulis PDF minimal (pure Java)
+│   ├── JpegCompressor.java     # kompresi ke anggaran byte
+│   ├── ImageFilters.java       # abu-abu / hitam-putih / cerah
+│   ├── CompressionEngine.java  # orkestrasi foto → PDF
+│   └── PdfImportEngine.java    # PDF lama → render → kompres
+├── data/PdfStore.java          # MediaStore (tanpa izin)
+├── ui/                         # adapter RecyclerView
+└── util/                       # EXIF, thumbnail, format, dialog, pratinjau
+docs/                           # PRD, riset pasar, pengujian
+tools/PdfProbe.java             # uji PdfBuilder di JVM
 ```
 
 ---
@@ -124,18 +142,20 @@ tools/PdfProbe.java            # uji PdfBuilder di JVM
 
 ```bash
 javac -d out app/src/main/java/id/tipis/app/pdf/PdfBuilder.java tools/PdfProbe.java
-java -cp out PdfProbe build/probe.pdf 2
+java -cp out PdfProbe build/probe.pdf 2 F4
+python tools/validate_pdf.py build/probe.pdf
 ```
 
-Hasilnya PDF dua halaman yang bisa dibuka di viewer standar. Struktur xref diverifikasi terpisah dengan parser PDF independen saat rilis.
+Hasilnya PDF dua halaman yang bisa dibuka di viewer standar. Struktur xref diverifikasi dengan parser PDF independen (`pypdf` strict) untuk mode A4, F4, Letter, Legal, dan Auto.
 
 ---
 
-## Batasan MVP
+## Batasan
 
-- Belum ada OCR (teks belum bisa dicari).
-- Belum bisa menggabung/memisah PDF yang sudah ada.
-- Maksimal 10 foto per PDF untuk menjaga memori di HP 2 GB.
+- **PDF lama di-rasterisasi**: setelah dikompres/digabung, teks tidak lagi bisa dicari atau di-copy. Ini trade-off agar ukuran byte bisa dijamin 100% offline.
+- Maksimal **60 halaman** per proses alat PDF, **10 foto** per PDF.
+- Belum ada OCR, password protect, watermark, nomor halaman, anotasi, atau konversi Office.
+- Belum diuji pada perangkat fisik saat rilis ini dibuat; lihat [docs/TESTING.md](docs/TESTING.md).
 - Fokus Android; belum ada versi iOS.
 
 Rencana berikutnya ada di [roadmap PRD](docs/PRD.md#12-roadmap).

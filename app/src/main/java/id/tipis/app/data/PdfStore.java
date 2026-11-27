@@ -125,4 +125,17 @@ public final class PdfStore {
             return false;
         }
     }
+
+    /** Ganti nama file PDF milik aplikasi. */
+    public static boolean rename(Context ctx, Uri uri, String newName) {
+        String name = id.tipis.app.util.Fmt.pdfName(newName, "tipis");
+        ContentValues values = new ContentValues();
+        values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+        try {
+            return ctx.getContentResolver().update(uri, values, null, null) > 0;
+        } catch (Exception e) {
+            Log.w(TAG, "Ganti nama gagal: " + e.getClass().getSimpleName());
+            return false;
+        }
+    }
 }

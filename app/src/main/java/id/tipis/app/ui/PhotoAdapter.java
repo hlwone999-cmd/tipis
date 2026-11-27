@@ -24,6 +24,8 @@ public final class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.Holder
         void onMove(int from, int to);
 
         void onRemove(int position);
+
+        void onRotate(int position);
     }
 
     private final List<PhotoItem> items;
@@ -64,6 +66,12 @@ public final class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.Holder
         holder.down.setEnabled(position < items.size() - 1);
         holder.down.setAlpha(position < items.size() - 1 ? 1f : 0.25f);
 
+        holder.rotate.setOnClickListener(v -> {
+            int pos = holder.getBindingAdapterPosition();
+            if (pos != RecyclerView.NO_POSITION) {
+                listener.onRotate(pos);
+            }
+        });
         holder.up.setOnClickListener(v -> {
             int pos = holder.getBindingAdapterPosition();
             if (pos > 0) {
@@ -96,6 +104,7 @@ public final class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.Holder
         final TextView index;
         final ImageButton up;
         final ImageButton down;
+        final ImageButton rotate;
         final ImageButton remove;
 
         Holder(@NonNull View itemView) {
@@ -106,6 +115,7 @@ public final class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.Holder
             index = itemView.findViewById(R.id.tvIndex);
             up = itemView.findViewById(R.id.btnUp);
             down = itemView.findViewById(R.id.btnDown);
+            rotate = itemView.findViewById(R.id.btnRotate);
             remove = itemView.findViewById(R.id.btnRemove);
         }
     }

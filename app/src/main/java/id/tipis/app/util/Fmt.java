@@ -4,7 +4,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-/** Format angka, ukuran file, dan tanggal dalam gaya Indonesia. */
+/** Format angka, ukuran file, nama file, dan tanggal dalam gaya Indonesia. */
 public final class Fmt {
 
     private Fmt() {
@@ -31,10 +31,34 @@ public final class Fmt {
         return "1 MB";
     }
 
-    /** tipis-20261127-1422.pdf */
     public static String newFileName() {
-        String stamp = new SimpleDateFormat("yyyyMMdd-HHmm", Locale.US).format(new Date());
-        return "tipis-" + stamp + ".pdf";
+        return newFileName("tipis");
+    }
+
+    /** tipis-20261127-1422.pdf */
+    public static String newFileName(String prefix) {
+        String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date());
+        String clean = prefix == null || prefix.trim().isEmpty() ? "tipis" : prefix.trim();
+        return clean + "-" + stamp + ".pdf";
+    }
+
+    /** Membersihkan nama dari input pengguna dan memastikan berekstensi .pdf. */
+    public static String pdfName(String raw, String fallback) {
+        String name = raw == null ? "" : raw.trim();
+        if (name.isEmpty()) {
+            name = fallback;
+        }
+        name = name.replaceAll("[\\\\/:*?\"<>|\\r\\n]", "-").trim();
+        if (name.isEmpty()) {
+            name = "tipis";
+        }
+        if (!name.toLowerCase(Locale.US).endsWith(".pdf")) {
+            name = name + ".pdf";
+        }
+        if (name.length() > 80) {
+            name = name.substring(0, 76) + ".pdf";
+        }
+        return name;
     }
 
     public static String date(long epochSeconds) {

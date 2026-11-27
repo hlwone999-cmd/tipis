@@ -72,6 +72,15 @@
         </LinearLayout>
 
         <ImageButton
+            android:id="@+id/btnRotate"
+            style="@style/Widget.Tipis.IconButton"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="@string/cd_rotate"
+            android:padding="7dp"
+            android:src="@drawable/ic_rotate" />
+
+        <ImageButton
             android:id="@+id/btnUp"
             style="@style/Widget.Tipis.IconButton"
             android:layout_width="36dp"

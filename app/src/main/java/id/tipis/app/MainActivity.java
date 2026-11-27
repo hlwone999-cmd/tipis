@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
+import android.text.InputType;
 import android.util.Log;
 import android.view.View;
 import android.widget.TextView;
@@ -33,11 +34,16 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import id.tipis.app.model.PhotoItem;
 import id.tipis.app.pdf.CompressionEngine;
+import id.tipis.app.pdf.ImageFilters;
+import id.tipis.app.pdf.JobOptions;
+import id.tipis.app.pdf.PdfBuilder;
 import id.tipis.app.ui.PhotoAdapter;
 import id.tipis.app.util.Fmt;
+import id.tipis.app.util.InputDialog;
 
 public final class MainActivity extends AppCompatActivity implements PhotoAdapter.Listener {
 
@@ -47,11 +53,15 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
 
     private static final String PREFS = "tipis";
     private static final String KEY_TARGET = "target_bytes";
-    private static final String KEY_A4 = "page_a4";
+    private static final String KEY_PAGE_MODE = "page_mode";
+    private static final String KEY_MARGIN = "margin_pt";
+    private static final String KEY_FILTER = "filter_mode";
+    private static final String KEY_FILENAME = "file_name";
 
     private static final String STATE_URIS = "state_uris";
     private static final String STATE_NAMES = "state_names";
     private static final String STATE_SIZES = "state_sizes";
+    private static final String STATE_ROTATIONS = "state_rotations";
     private static final String STATE_CAM_URI = "state_cam_uri";
     private static final String STATE_CAM_PATH = "state_cam_path";
 
@@ -59,14 +69,21 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
 
     private SharedPreferences prefs;
     private int targetBytes = DEFAULT_TARGET;
-    private boolean pageA4 = true;
+    private PdfBuilder.PageMode pageMode = PdfBuilder.PageMode.A4;
+    private float marginPt = 24f;
+    private ImageFilters.Mode filterMode = ImageFilters.Mode.COLOR;
+    @Nullable
+    private String customFileName;
 
     private RecyclerView rvPhotos;
     private View emptyState;
     private TextView tvSummary;
+    private TextView tvFileName;
     private TextView tvProgress;
     private View overlay;
     private MaterialButton btnCreate;
+    private Chip chipCustom;
+    private boolean syncingChips;
 
     private PhotoAdapter adapter;
 
@@ -84,7 +101,14 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
 
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         targetBytes = prefs.getInt(KEY_TARGET, DEFAULT_TARGET);
-        pageA4 = prefs.getBoolean(KEY_A4, true);
+        pageMode = PdfBuilder.PageMode.fromKey(
+                prefs.getString(KEY_PAGE_MODE, PdfBuilder.PageMode.A4.name()),
+                PdfBuilder.PageMode.A4);
+        marginPt = prefs.getFloat(KEY_MARGIN, 24f);
+        filterMode = ImageFilters.fromKey(
+                prefs.getString(KEY_FILTER, ImageFilters.Mode.COLOR.name()),
+                ImageFilters.Mode.COLOR);
+        customFileName = prefs.getString(KEY_FILENAME, null);
 
         bindViews();
         registerLaunchers();
@@ -102,14 +126,19 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
         rvPhotos = findViewById(R.id.rvPhotos);
         emptyState = findViewById(R.id.emptyState);
         tvSummary = findViewById(R.id.tvSummary);
+        tvFileName = findViewById(R.id.tvFileName);
         tvProgress = findViewById(R.id.tvProgress);
         overlay = findViewById(R.id.overlay);
         btnCreate = findViewById(R.id.btnCreate);
+        chipCustom = findViewById(R.id.chipCustom);
 
         findViewById(R.id.btnAdd).setOnClickListener(v -> openGallery());
         findViewById(R.id.btnCamera).setOnClickListener(v -> takePhoto());
         findViewById(R.id.btnHistory).setOnClickListener(v -> openHistory());
         findViewById(R.id.btnInfo).setOnClickListener(v -> showPrivacyDialog());
+        findViewById(R.id.btnTools).setOnClickListener(v -> openTools());
+        findViewById(R.id.cardPdfTools).setOnClickListener(v -> openTools());
+        findViewById(R.id.btnFileName).setOnClickListener(v -> showFileNameDialog());
         btnCreate.setOnClickListener(v -> createPdf());
     }
 
@@ -163,13 +192,7 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
                 new ActivityResultContracts.StartActivityForResult(), result -> {
                     if (result.getResultCode() == Activity.RESULT_OK) {
                         photos.clear();
-                        adapter.notifyDataSetChanged();
                         updateUi();
-                        rvPhotos.post(() -> {
-                            if (rvPhotos.getParent() != null) {
-                                rvPhotos.setVisibility(photos.isEmpty() ? View.GONE : View.VISIBLE);
-                            }
-                        });
                     }
                 });
     }
@@ -181,13 +204,15 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
         String[] uris = state.getStringArray(STATE_URIS);
         String[] names = state.getStringArray(STATE_NAMES);
         long[] sizes = state.getLongArray(STATE_SIZES);
+        int[] rotations = state.getIntArray(STATE_ROTATIONS);
         if (uris == null) {
             return;
         }
         for (int i = 0; i < uris.length; i++) {
             String name = names != null && i < names.length ? names[i] : null;
             long size = sizes != null && i < sizes.length ? sizes[i] : 0L;
-            photos.add(new PhotoItem(Uri.parse(uris[i]), name, size));
+            int rotation = rotations != null && i < rotations.length ? rotations[i] : 0;
+            photos.add(new PhotoItem(Uri.parse(uris[i]), name, size, rotation));
         }
     }
 
@@ -203,48 +228,230 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
     }
 
     private void setupPickers() {
-        int checked = R.id.chip200;
-        if (targetBytes == 100 * 1024) {
-            checked = R.id.chip100;
-        } else if (targetBytes == 500 * 1024) {
-            checked = R.id.chip500;
-        } else if (targetBytes == 1024 * 1024) {
-            checked = R.id.chip1mb;
-        } else if (targetBytes <= 0) {
-            checked = R.id.chipFree;
-        }
-        ((Chip) findViewById(checked)).setChecked(true);
+        chipCustom.setText(targetBytes > 0 && !isStandardTarget(targetBytes)
+                ? Fmt.targetLabel(targetBytes) : getString(R.string.target_custom));
+        checkTargetChip();
 
         ChipGroup chipTarget = findViewById(R.id.chipTarget);
         chipTarget.setOnCheckedStateChangeListener((group, checkedIds) -> {
-            if (checkedIds.isEmpty()) {
+            if (syncingChips || checkedIds.isEmpty()) {
                 return;
             }
             int id = checkedIds.get(0);
-            if (id == R.id.chip100) {
-                targetBytes = 100 * 1024;
-            } else if (id == R.id.chip500) {
-                targetBytes = 500 * 1024;
-            } else if (id == R.id.chip1mb) {
-                targetBytes = 1024 * 1024;
-            } else if (id == R.id.chipFree) {
-                targetBytes = 0;
-            } else {
-                targetBytes = DEFAULT_TARGET;
+            if (id == R.id.chipCustom) {
+                showCustomTargetDialog();
+                return;
             }
-            prefs.edit().putInt(KEY_TARGET, targetBytes).apply();
-            updateUi();
+            if (id == R.id.chip100) {
+                setTarget(100 * 1024);
+            } else if (id == R.id.chip500) {
+                setTarget(500 * 1024);
+            } else if (id == R.id.chip1mb) {
+                setTarget(1024 * 1024);
+            } else if (id == R.id.chipFree) {
+                setTarget(0);
+            } else {
+                setTarget(DEFAULT_TARGET);
+            }
         });
 
-        ((Chip) findViewById(pageA4 ? R.id.chipA4 : R.id.chipPhoto)).setChecked(true);
+        checkPageChip();
         ChipGroup chipPage = findViewById(R.id.chipPage);
         chipPage.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) {
                 return;
             }
-            pageA4 = checkedIds.get(0) == R.id.chipA4;
-            prefs.edit().putBoolean(KEY_A4, pageA4).apply();
+            int id = checkedIds.get(0);
+            if (id == R.id.chipAuto) {
+                pageMode = PdfBuilder.PageMode.AUTO;
+            } else if (id == R.id.chipF4) {
+                pageMode = PdfBuilder.PageMode.F4;
+            } else if (id == R.id.chipLetter) {
+                pageMode = PdfBuilder.PageMode.LETTER;
+            } else if (id == R.id.chipLegal) {
+                pageMode = PdfBuilder.PageMode.LEGAL;
+            } else {
+                pageMode = PdfBuilder.PageMode.A4;
+            }
+            prefs.edit().putString(KEY_PAGE_MODE, pageMode.name()).apply();
         });
+
+        checkMarginChip();
+        ChipGroup chipMargin = findViewById(R.id.chipMargin);
+        chipMargin.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) {
+                return;
+            }
+            int id = checkedIds.get(0);
+            marginPt = id == R.id.chipMarginNone ? 0f : id == R.id.chipMarginSmall ? 12f : 24f;
+            prefs.edit().putFloat(KEY_MARGIN, marginPt).apply();
+        });
+
+        checkFilterChip();
+        ChipGroup chipFilter = findViewById(R.id.chipFilter);
+        chipFilter.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) {
+                return;
+            }
+            int id = checkedIds.get(0);
+            if (id == R.id.chipGray) {
+                filterMode = ImageFilters.Mode.GRAY;
+            } else if (id == R.id.chipBw) {
+                filterMode = ImageFilters.Mode.BW;
+            } else if (id == R.id.chipEnhance) {
+                filterMode = ImageFilters.Mode.ENHANCE;
+            } else {
+                filterMode = ImageFilters.Mode.COLOR;
+            }
+            prefs.edit().putString(KEY_FILTER, filterMode.name()).apply();
+        });
+    }
+
+    private boolean isStandardTarget(int value) {
+        return value == 0 || value == 100 * 1024 || value == 200 * 1024
+                || value == 500 * 1024 || value == 1024 * 1024;
+    }
+
+    private void checkTargetChip() {
+        syncingChips = true;
+        int id = -1;
+        if (targetBytes == 100 * 1024) {
+            id = R.id.chip100;
+        } else if (targetBytes == 200 * 1024) {
+            id = R.id.chip200;
+        } else if (targetBytes == 500 * 1024) {
+            id = R.id.chip500;
+        } else if (targetBytes == 1024 * 1024) {
+            id = R.id.chip1mb;
+        } else if (targetBytes <= 0) {
+            id = R.id.chipFree;
+        }
+        if (id != -1) {
+            ((Chip) findViewById(id)).setChecked(true);
+            chipCustom.setText(R.string.target_custom);
+        } else {
+            chipCustom.setText(Fmt.targetLabel(targetBytes));
+            chipCustom.setChecked(true);
+        }
+        syncingChips = false;
+    }
+
+    private void checkPageChip() {
+        int id;
+        switch (pageMode) {
+            case AUTO:
+                id = R.id.chipAuto;
+                break;
+            case F4:
+                id = R.id.chipF4;
+                break;
+            case LETTER:
+                id = R.id.chipLetter;
+                break;
+            case LEGAL:
+                id = R.id.chipLegal;
+                break;
+            default:
+                id = R.id.chipA4;
+                break;
+        }
+        ((Chip) findViewById(id)).setChecked(true);
+    }
+
+    private void checkMarginChip() {
+        int id = marginPt <= 0f ? R.id.chipMarginNone
+                : marginPt < 20f ? R.id.chipMarginSmall : R.id.chipMarginNormal;
+        ((Chip) findViewById(id)).setChecked(true);
+    }
+
+    private void checkFilterChip() {
+        int id;
+        switch (filterMode) {
+            case GRAY:
+                id = R.id.chipGray;
+                break;
+            case BW:
+                id = R.id.chipBw;
+                break;
+            case ENHANCE:
+                id = R.id.chipEnhance;
+                break;
+            default:
+                id = R.id.chipColor;
+                break;
+        }
+        ((Chip) findViewById(id)).setChecked(true);
+    }
+
+    private void setTarget(int value) {
+        targetBytes = value;
+        prefs.edit().putInt(KEY_TARGET, value).apply();
+        chipCustom.setText(getString(R.string.target_custom));
+        updateUi();
+    }
+
+    private void showCustomTargetDialog() {
+        int currentKb = targetBytes > 0 ? targetBytes / 1024 : 200;
+        InputDialog.show(this,
+                getString(R.string.target_custom_title),
+                getString(R.string.target_custom_hint),
+                String.valueOf(currentKb),
+                getString(R.string.target_custom_helper),
+                InputType.TYPE_CLASS_NUMBER,
+                value -> {
+                    if (value.isEmpty()) {
+                        return getString(R.string.target_custom_error_number);
+                    }
+                    try {
+                        int kb = Integer.parseInt(value);
+                        if (kb < 20) {
+                            return getString(R.string.target_custom_error_min);
+                        }
+                        if (kb > 102400) {
+                            return getString(R.string.target_custom_error_max);
+                        }
+                        return null;
+                    } catch (NumberFormatException e) {
+                        return getString(R.string.target_custom_error_number);
+                    }
+                },
+                this::checkTargetChip,
+                value -> {
+                    targetBytes = Integer.parseInt(value) * 1024;
+                    prefs.edit().putInt(KEY_TARGET, targetBytes).apply();
+                    syncingChips = true;
+                    chipCustom.setText(Fmt.targetLabel(targetBytes));
+                    chipCustom.setChecked(true);
+                    syncingChips = false;
+                    updateUi();
+                });
+    }
+
+    private void showFileNameDialog() {
+        InputDialog.show(this,
+                getString(R.string.filename_title),
+                getString(R.string.filename_hint),
+                customFileName == null ? "" : customFileName,
+                getString(R.string.filename_helper),
+                InputType.TYPE_CLASS_TEXT,
+                value -> {
+                    if (value.isEmpty()) {
+                        return getString(R.string.filename_error_empty);
+                    }
+                    if (value.length() > 60) {
+                        return getString(R.string.filename_error_long);
+                    }
+                    return null;
+                },
+                value -> {
+                    String clean = value.trim();
+                    if (clean.toLowerCase(Locale.US).endsWith(".pdf")) {
+                        clean = clean.substring(0, clean.length() - 4).trim();
+                    }
+                    customFileName = clean.isEmpty() ? null : clean;
+                    prefs.edit().putString(KEY_FILENAME, customFileName).apply();
+                    updateUi();
+                });
     }
 
     private void setupList() {
@@ -342,7 +549,8 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
             PhotoItem item = photos.get(i);
             if (item.name == null || item.name.startsWith("cap-")) {
                 photos.set(i, new PhotoItem(item.uri,
-                        getString(R.string.photo_camera_label) + " " + cameraIndex, item.sizeBytes));
+                        getString(R.string.photo_camera_label) + " " + cameraIndex,
+                        item.sizeBytes, item.rotation));
                 cameraIndex++;
             }
         }
@@ -395,6 +603,8 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
             tvSummary.setText(getString(R.string.summary_pages, photos.size(),
                     Fmt.targetLabel(targetBytes)));
         }
+        tvFileName.setText(customFileName == null
+                ? getString(R.string.filename_auto) : customFileName + ".pdf");
         if (adapter != null) {
             adapter.notifyDataSetChanged();
         }
@@ -405,16 +615,14 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
             toast(getString(R.string.error_empty));
             return;
         }
-        final List<Uri> uris = new ArrayList<>(photos.size());
-        for (PhotoItem item : photos) {
-            uris.add(item.uri);
-        }
 
+        JobOptions options = new JobOptions(targetBytes, pageMode, marginPt,
+                filterMode, customFileName);
         overlay.setVisibility(View.VISIBLE);
-        tvProgress.setText(getString(R.string.progress_sub, 0, uris.size()));
+        tvProgress.setText(getString(R.string.progress_sub, 0, photos.size()));
         btnCreate.setEnabled(false);
 
-        CompressionEngine.run(this, uris, targetBytes, pageA4, new CompressionEngine.Callback() {
+        CompressionEngine.run(this, photos, options, new CompressionEngine.Callback() {
             @Override
             public void onProgress(int completed, int total) {
                 if (isFinishing() || isDestroyed()) {
@@ -430,14 +638,7 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
                 }
                 overlay.setVisibility(View.GONE);
                 btnCreate.setEnabled(true);
-
-                Intent intent = new Intent(MainActivity.this, ResultActivity.class);
-                intent.putExtra(ResultActivity.EXTRA_URI, result.uri.toString());
-                intent.putExtra(ResultActivity.EXTRA_NAME, result.name);
-                intent.putExtra(ResultActivity.EXTRA_SIZE, result.sizeBytes);
-                intent.putExtra(ResultActivity.EXTRA_PAGES, result.pages);
-                intent.putExtra(ResultActivity.EXTRA_TARGET, result.targetBytes);
-                resultLauncher.launch(intent);
+                openResult(result);
             }
 
             @Override
@@ -457,6 +658,16 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
         });
     }
 
+    private void openResult(CompressionEngine.Result result) {
+        Intent intent = new Intent(this, ResultActivity.class);
+        intent.putExtra(ResultActivity.EXTRA_URI, result.uri.toString());
+        intent.putExtra(ResultActivity.EXTRA_NAME, result.name);
+        intent.putExtra(ResultActivity.EXTRA_SIZE, result.sizeBytes);
+        intent.putExtra(ResultActivity.EXTRA_PAGES, result.pages);
+        intent.putExtra(ResultActivity.EXTRA_TARGET, result.targetBytes);
+        resultLauncher.launch(intent);
+    }
+
     private void showPrivacyDialog() {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.about_title)
@@ -468,6 +679,10 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
 
     private void openHistory() {
         startActivity(new Intent(this, HistoryActivity.class));
+    }
+
+    private void openTools() {
+        startActivity(new Intent(this, PdfToolsActivity.class));
     }
 
     private void toast(String message) {
@@ -494,20 +709,33 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
     }
 
     @Override
+    public void onRotate(int position) {
+        if (position < 0 || position >= photos.size()) {
+            return;
+        }
+        PhotoItem item = photos.get(position);
+        item.rotation = (item.rotation + 90) % 360;
+        adapter.notifyItemChanged(position);
+    }
+
+    @Override
     protected void onSaveInstanceState(@NonNull Bundle outState) {
         super.onSaveInstanceState(outState);
         String[] uris = new String[photos.size()];
         String[] names = new String[photos.size()];
         long[] sizes = new long[photos.size()];
+        int[] rotations = new int[photos.size()];
         for (int i = 0; i < photos.size(); i++) {
             PhotoItem item = photos.get(i);
             uris[i] = item.uri.toString();
             names[i] = item.name;
             sizes[i] = item.sizeBytes;
+            rotations[i] = item.rotation;
         }
         outState.putStringArray(STATE_URIS, uris);
         outState.putStringArray(STATE_NAMES, names);
         outState.putLongArray(STATE_SIZES, sizes);
+        outState.putIntArray(STATE_ROTATIONS, rotations);
         if (pendingCameraUri != null) {
             outState.putString(STATE_CAM_URI, pendingCameraUri.toString());
         }

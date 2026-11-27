@@ -12,7 +12,7 @@
 | Python (alat uji) | 3.13 |
 | pypdf | 7.2.0 |
 
-Catatan jaringan: unduhan SDK/Gradle sempat terputus beberapa kali dan dilanjutkan dengan `curl -C -` (resume). Build final berhasil sepenuhnya offline-cache.
+Catatan jaringan: unduhan SDK/Gradle sempat terputus beberapa kali dan dilanjutkan dengan `curl -C -` (resume).
 
 ## 2. Uji PDF writer (JVM, tanpa Android)
 
@@ -20,76 +20,93 @@ Catatan jaringan: unduhan SDK/Gradle sempat terputus beberapa kali dan dilanjutk
 
 ```bash
 javac -d out app/src/main/java/id/tipis/app/pdf/PdfBuilder.java tools/PdfProbe.java
-java -Djava.awt.headless=true -cp out PdfProbe build/probe.pdf 2
-python tools/validate_pdf.py build/probe.pdf
+java -Djava.awt.headless=true -cp out PdfProbe build/probe-A4.pdf 2 A4
+python tools/validate_pdf.py build/probe-A4.pdf
 ```
 
-Hasil:
+Hasil aktual (gambar uji 1600 × 1100, 2 halaman):
 
-```
-OK pages=2 bytes=288143
-  halaman 1: 595 x 842 pt, gambar ['/Im0']
-  halaman 2: 595 x 842 pt, gambar ['/Im0']
-OK: build/probe.pdf — 2 halaman, xref valid (pypdf strict)
-```
+| Mode | MediaBox | Status pypdf strict |
+|---|---|---|
+| A4 | 595 × 842 pt | OK, 2 gambar `/Im0` |
+| F4 | 609 × 935 pt | OK |
+| Letter | 612 × 792 pt | OK |
+| Legal | 612 × 1008 pt | OK |
+| Auto | 842 × 579 pt (rasio asli) | OK |
 
 Yang diverifikasi:
 
 - Header `%PDF-1.4` dan trailer `%%EOF`.
-- Tabel `xref` dengan offset byte yang benar (pypdf mode `strict=True` menolak offset salah).
-- Setiap halaman punya `/MediaBox` A4 dan satu XObject `/Im0` dengan filter `DCTDecode`.
+- Tabel `xref` dengan offset byte yang benar (pypdf mode `strict=True`).
+- Setiap halaman punya `/MediaBox`, satu XObject `/Im0` dengan filter `DCTDecode`.
 - Gambar dapat diekstrak kembali pada resolusi asli (1600 × 1100).
 - Metadata `/Title`, `/Producer`, `/CreationDate` terbaca.
 
-## 3. Uji APK (build aktual)
+## 3. Uji APK v1.1.0 (build aktual)
 
 ```bash
 gradle-8.7/bin/gradle assembleRelease
 ```
 
-Hasil build:
+Hasil:
 
 ```
-BUILD SUCCESSFUL in 8m 10s
+BUILD SUCCESSFUL in 5m 59s
 app/build/outputs/apk/release/app-release.apk
-2.360.442 byte (2,25 MB)
+2.417.564 byte (2,31 MB)
 ```
-
-Verifikasi dengan Android build-tools 34.0.0:
 
 | Pemeriksaan | Hasil |
 |---|---|
-| `aapt dump badging` | `package: id.tipis.app`, `versionName 1.0.0`, `sdkVersion 29`, `targetSdkVersion 34` |
+| `aapt dump badging` | `package: id.tipis.app`, `versionName 1.1.0`, `sdkVersion 29`, `targetSdkVersion 34` |
 | Launchable activity | `id.tipis.app.MainActivity` |
+| Activity baru | `id.tipis.app.PdfToolsActivity` terdaftar, `exported=false` |
 | `aapt dump permissions` | Hanya `id.tipis.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (signature internal AndroidX) |
 | `android.permission.INTERNET` | **Tidak ada** |
 | Izin CAMERA / storage | **Tidak ada** |
 | `apksigner verify` | Lulus |
 | Sertifikat SHA-256 | `5d5560c9f2eef23bb71ac6258cf908e3f9ee6195a2a5c050724a77caad9dd08d` |
 | `zipalign -c -v 4` | `Verification succesful` |
-| SHA-256 APK | `061FC331D97BD5174CA57FF64B85BBC35A8F173530A790FF6113FCA438CC44E7` |
+| SHA-256 APK | `C45AB2FEEF97ABF32857BAEBEC3F67E0F8A148082DA68EC7A9F098423232DE78` |
 
-R8 (`minifyEnabled` + `shrinkResources`) menurunkan APK dari 9,57 MB ke 2,25 MB. Build tanpa R8 disimpan sebagai pembanding, bukan artefak rilis.
+R8 (`minifyEnabled` + `shrinkResources`) menghasilkan APK 2,31 MB. Enum di `id.tipis.app.pdf.**` dikecualikan dari obfuscation karena namanya dipakai sebagai nilai preferensi.
 
-## 4. Checklist manual di perangkat
+## 4. Uji alat PDF
 
-Belum dijalankan pada perangkat fisik saat rilis ini dibuat (`adb devices` kosong, tidak ada emulator). Checklist untuk pengujian berikutnya:
+**Belum dijalankan pada perangkat** (tidak ada perangkat/emulator). Yang sudah diverifikasi secara tidak langsung:
 
-- [ ] Pilih 3 foto dari galeri → daftar muncul dengan nomor 1–3.
-- [ ] Geser urutan naik/turun → nomor berubah, urutan PDF mengikuti.
-- [ ] Ambil foto dari kamera (tanpa dialog izin apa pun).
-- [ ] Buat PDF target 200 KB → ukuran file ≤ 204.800 byte.
-- [ ] Buka PDF di viewer → 3 halaman, teks terbaca.
-- [ ] Bagikan ke WhatsApp → file terkirim.
-- [ ] Riwayat menampilkan PDF → buka, bagikan, hapus.
-- [ ] Matikan data & Wi-Fi, ulangi semua langkah → tetap berfungsi.
-- [ ] Cek Pengaturan → Aplikasi → TIPIS → Izin → tidak ada izin.
-- [ ] Rotasi layar saat memilih foto → daftar tetap.
-- [ ] Coba 11 foto → muncul pesan maksimal 10.
+- `PdfRenderer` dan `ParcelFileDescriptor` tersedia di API 29 (compile & lint lolos).
+- PDF output tetap dibuat oleh `PdfBuilder` yang sudah lolos pypdf strict.
+- Alur memori satu halaman sekaligus (render → filter → kompres → recycle).
+- Batas 60 halaman dan pesan error untuk PDF terkunci sudah diimplementasikan.
 
-## 5. Batasan pengujian
+Risiko yang masih terbuka sampai diuji di HP:
 
-- Tidak ada uji instrumentasi/Espresso pada rilis ini.
-- Uji perangkat nyata harus dilakukan sebelum publikasi ke Play Store.
-- Hasil kompresi bergantung pada konten foto; target byte dijamin oleh algoritme, tetapi keterbacaan teks pada target sangat kecil (mis. 100 KB untuk 10 halaman) perlu evaluasi manual.
-- R8 meng-obfuscate kelas internal; `MainActivity` tetap bernama sesuai manifest (diverifikasi lewat `apkanalyzer`).
+- Render PDF dari provider tertentu (mis. file di cloud) bisa gagal jika URI tidak seekable — meski file selalu disalin ke cache dulu.
+- Kualitas hasil pada target sangat kecil (100 KB untuk banyak halaman).
+- `PdfRenderer` bisa melempar `SecurityException` untuk PDF berpassword; sudah ditangkap, tetapi pesannya belum diuji.
+
+## 5. Checklist manual di perangkat
+
+- [ ] Pilih 3 foto → daftar muncul, putar salah satu 90°.
+- [ ] Pilih F4 + filter Hitam-putih → PDF jadi, halaman F4.
+- [ ] Target 200 KB → ukuran file ≤ 204.800 byte.
+- [ ] Custom target 150 KB → PDF ≤ 153.600 byte.
+- [ ] Nama file kustom → tersimpan dengan nama itu.
+- [ ] Ambil foto kamera (tanpa dialog izin).
+- [ ] Alat PDF → Kompres PDF 2 MB ke 200 KB.
+- [ ] Alat PDF → Gabung 2 PDF, urutan benar.
+- [ ] Alat PDF → Pisah `1-2` dari PDF 5 halaman.
+- [ ] PDF berpassword → pesan "terkunci", tidak crash.
+- [ ] Pratinjau halaman 1 muncul di layar hasil.
+- [ ] Riwayat → ganti nama, bagikan, hapus.
+- [ ] Matikan data & Wi-Fi, ulangi semua → tetap berfungsi.
+- [ ] Cek Pengaturan → Aplikasi → TIPIS → Izin → kosong.
+- [ ] Rotasi layar saat memilih foto → daftar & rotasi tetap.
+
+## 6. Batasan pengujian
+
+- Tidak ada uji instrumentasi/Espresso.
+- Uji perangkat nyata wajib sebelum publikasi ke Play Store.
+- Hasil kompresi bergantung konten; target byte dijamin oleh algoritme, keterbacaan teks pada target ekstrem perlu evaluasi manual.
+- Alat PDF bersifat raster: teks tidak bisa dicari setelah diproses.

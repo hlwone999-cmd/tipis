@@ -97,4 +97,75 @@
     <string name="cd_back">Kembali</string>
     <string name="cd_check">Berhasil</string>
     <string name="cd_thumb">Pratinjau foto</string>
+
+    <!-- v1.1: alat PDF -->
+    <string name="tools_title">Alat PDF</string>
+    <string name="tools_sub">Kompres, gabung, atau pisah PDF. Tanpa upload.</string>
+    <string name="tool_compress_title">Kompres PDF</string>
+    <string name="tool_compress_desc">Perkecil PDF yang sudah ada ke 100/200/500 KB.</string>
+    <string name="tool_merge_title">Gabung PDF</string>
+    <string name="tool_merge_desc">Satukan beberapa PDF menjadi satu file.</string>
+    <string name="tool_split_title">Pisah PDF</string>
+    <string name="tool_split_desc">Ambil halaman tertentu menjadi PDF baru.</string>
+    <string name="tools_note">PDF dirender ulang menjadi gambar agar ukurannya bisa dikendalikan. Teks tidak lagi bisa dicari, tetapi tampilan tetap terbaca.</string>
+    <string name="section_actions">PDF YANG SUDAH ADA</string>
+    <string name="tool_pick_failed">File tidak bisa dibuka.</string>
+    <string name="toast_need_two_pdf">Pilih minimal dua PDF.</string>
+    <string name="toast_pdf_picked">PDF siap diproses</string>
+    <string name="split_title">Pisah halaman</string>
+    <string name="split_hint">Contoh: 1-3, 5</string>
+    <string name="split_helper">Total %1$d halaman. Pisahkan dengan koma.</string>
+    <string name="split_error_empty">Isi nomor halaman dulu.</string>
+    <string name="split_error_format">Format tidak valid. Contoh: 1-3, 5</string>
+    <string name="split_error_range">Halaman di luar rentang 1–%1$d.</string>
+    <string name="split_error_pages">Tidak ada halaman yang dipilih.</string>
+    <string name="split_loading">Membaca jumlah halaman…</string>
+
+    <!-- v1.1: opsi -->
+    <string name="section_pagesize">UKURAN HALAMAN</string>
+    <string name="section_margin">MARGIN</string>
+    <string name="section_filter">FILTER</string>
+    <string name="page_auto">Auto</string>
+    <string name="page_f4">F4</string>
+    <string name="page_letter">Letter</string>
+    <string name="page_legal">Legal</string>
+    <string name="margin_none">Tanpa</string>
+    <string name="margin_small">Kecil</string>
+    <string name="margin_normal">Normal</string>
+    <string name="filter_color">Warna</string>
+    <string name="filter_gray">Abu-abu</string>
+    <string name="filter_bw">Hitam-putih</string>
+    <string name="filter_enhance">Cerah</string>
+    <string name="target_custom">Custom…</string>
+    <string name="target_custom_title">Ukuran target (KB)</string>
+    <string name="target_custom_hint">Contoh: 150</string>
+    <string name="target_custom_helper">Antara 20 dan 102400 KB. Target adalah ukuran total PDF.</string>
+    <string name="target_custom_error_min">Minimal 20 KB.</string>
+    <string name="target_custom_error_max">Maksimal 100 MB.</string>
+    <string name="target_custom_error_number">Masukkan angka.</string>
+    <string name="filename_label">Nama file</string>
+    <string name="filename_auto">Otomatis</string>
+    <string name="filename_change">Ubah</string>
+    <string name="filename_title">Nama file PDF</string>
+    <string name="filename_hint">tipis-dokumen</string>
+    <string name="filename_helper">Akhiran .pdf ditambahkan otomatis.</string>
+    <string name="filename_error_empty">Nama tidak boleh kosong.</string>
+    <string name="filename_error_long">Maksimal 60 karakter.</string>
+    <string name="dialog_ok">OK</string>
+
+    <!-- v1.1: PDF import -->
+    <string name="error_pdf_locked">PDF ini terkunci kata sandi atau rusak. Buka kuncinya dulu, lalu coba lagi.</string>
+    <string name="error_pdf_pages">Tidak ada halaman yang valid.</string>
+    <string name="error_pdf_limit">Maksimal %1$d halaman per proses.</string>
+    <string name="error_pdf_read">PDF tidak bisa dibaca. Coba file lain.</string>
+    <string name="progress_pdf">Memproses halaman %1$d dari %2$d</string>
+    <string name="progress_preparing">Menyiapkan…</string>
+    <string name="cd_tools">Alat PDF</string>
+    <string name="cd_rotate">Putar foto</string>
+    <string name="cd_rename">Ganti nama</string>
+    <string name="result_preview">Pratinjau halaman 1</string>
+    <string name="rename_title">Ganti nama PDF</string>
+    <string name="rename_hint">Nama baru</string>
+    <string name="rename_done">Nama diperbarui</string>
+    <string name="rename_failed">Gagal mengganti nama.</string>
 </resources>

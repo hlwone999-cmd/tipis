@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -14,6 +15,7 @@ import com.google.android.material.button.MaterialButton;
 
 import id.tipis.app.util.Fmt;
 import id.tipis.app.util.PdfIntents;
+import id.tipis.app.util.PdfPreview;
 
 /** Layar hasil: ukuran final, aksi bagikan/buka. */
 public final class ResultActivity extends AppCompatActivity {
@@ -61,6 +63,23 @@ public final class ResultActivity extends AppCompatActivity {
             }
         } else {
             tvTargetStatus.setVisibility(View.GONE);
+        }
+
+        View cardPreview = findViewById(R.id.cardPreview);
+        ImageView imgPreview = findViewById(R.id.imgPreview);
+        if (uri != null) {
+            PdfPreview.loadFirstPage(this, uri, 700, bitmap -> {
+                if (isFinishing() || isDestroyed()) {
+                    if (bitmap != null) {
+                        bitmap.recycle();
+                    }
+                    return;
+                }
+                if (bitmap != null) {
+                    imgPreview.setImageBitmap(bitmap);
+                    cardPreview.setVisibility(View.VISIBLE);
+                }
+            });
         }
 
         MaterialButton share = findViewById(R.id.btnShare);

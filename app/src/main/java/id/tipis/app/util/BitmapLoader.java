@@ -128,6 +128,22 @@ public final class BitmapLoader {
         }
     }
 
+    /** Rotasi tambahan dari pengguna (0/90/180/270). */
+    public static Bitmap rotateBy(Bitmap src, int degrees) {
+        int normalized = ((degrees % 360) + 360) % 360;
+        if (normalized == 0 || src == null) {
+            return src;
+        }
+        Matrix matrix = new Matrix();
+        matrix.postRotate(normalized);
+        Bitmap rotated = Bitmap.createBitmap(src, 0, 0,
+                src.getWidth(), src.getHeight(), matrix, true);
+        if (rotated != src) {
+            src.recycle();
+        }
+        return rotated;
+    }
+
     private static Bitmap flattenToWhite(Bitmap src) {
         Bitmap out = Bitmap.createBitmap(src.getWidth(), src.getHeight(), Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(out);

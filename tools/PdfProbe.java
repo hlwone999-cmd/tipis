@@ -14,7 +14,7 @@ import java.io.FileOutputStream;
  *
  * <pre>
  *   javac -d out app/src/main/java/id/tipis/app/pdf/PdfBuilder.java tools/PdfProbe.java
- *   java -cp out PdfProbe build/probe.pdf
+ *   java -cp out PdfProbe build/probe.pdf 2 A4
  * </pre>
  */
 public final class PdfProbe {
@@ -26,8 +26,11 @@ public final class PdfProbe {
             throw new IllegalStateException("Tidak bisa membuat folder " + parent);
         }
 
-        PdfBuilder builder = new PdfBuilder(true, "tipis-probe.pdf");
         int pages = args.length > 1 ? Integer.parseInt(args[1]) : 2;
+        PdfBuilder.PageMode mode = args.length > 2
+                ? PdfBuilder.PageMode.valueOf(args[2].toUpperCase()) : PdfBuilder.PageMode.A4;
+        PdfBuilder builder = new PdfBuilder(mode, 24f, "tipis-probe.pdf");
+
         for (int p = 0; p < pages; p++) {
             BufferedImage image = new BufferedImage(1600, 1100, BufferedImage.TYPE_INT_RGB);
             Graphics2D g = image.createGraphics();
@@ -58,6 +61,7 @@ public final class PdfProbe {
         try (FileOutputStream out = new FileOutputStream(output)) {
             out.write(pdf);
         }
-        System.out.println("OK pages=" + pages + " bytes=" + pdf.length + " file=" + output.getAbsolutePath());
+        System.out.println("OK mode=" + mode + " pages=" + pages
+                + " bytes=" + pdf.length + " file=" + output.getAbsolutePath());
     }
 }

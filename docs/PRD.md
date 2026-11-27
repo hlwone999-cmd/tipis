@@ -6,7 +6,7 @@
 |---|---|
 | Nama produk | TIPIS |
 | Package | `id.tipis.app` |
-| Versi dokumen | 1.0 (MVP) |
+| Versi dokumen | 1.1 (MVP + alat PDF) |
 | Tanggal | 27 November 2026 |
 | Platform | Android 10+ (API 29), target SDK 34 |
 | Model distribusi | APK mandiri via GitHub Releases (tanpa server, tanpa VPS) |
@@ -307,9 +307,53 @@ Platform
 
 ## 13. Definisi Selesai (DoD)
 
-- [x] APK release ter-build (2,25 MB), lolos `apksigner` dan `zipalign`.
+- [x] APK release ter-build (v1.1.0, 2,31 MB), lolos `apksigner` dan `zipalign`.
 - [x] Manifest tanpa `INTERNET` dan tanpa runtime permission.
-- [x] Penulis PDF menghasilkan file valid (pypdf strict, 2 halaman A4).
+- [x] Penulis PDF menghasilkan file valid di 5 mode halaman (pypdf strict).
 - [ ] Target 200 KB diuji pada perangkat fisik (belum ada perangkat saat build).
-- [x] Riwayat, buka, bagikan, hapus terimplementasi (uji perangkat tertunda).
-- [x] Source, PRD, dan APK dipublikasikan di GitHub (release v1.0.0).
+- [x] Riwayat, buka, bagikan, hapus, ganti nama terimplementasi.
+- [x] Kompres/gabung/pisah PDF terimplementasi (uji perangkat tertunda).
+- [x] Source, PRD, dan APK dipublikasikan di GitHub (release v1.1.0).
+
+---
+
+## 14. Pembaruan v1.1 — Alat PDF & Opsi Dokumen
+
+Rilis ini menutup celah terbesar v1.0: TIPIS sebelumnya hanya bisa membuat PDF dari foto, bukan mengolah PDF yang sudah ada.
+
+### 14.1 Fitur baru
+
+| ID | Fitur | Perilaku |
+|---|---|---|
+| FR-12 | **Kompres PDF** | Pilih PDF → target 100/200/500 KB/1 MB/custom → PDF baru ≤ target. Halaman dirender ulang (raster) memakai `PdfRenderer` + `PdfBuilder`, sehingga teks tidak lagi bisa dicari. |
+| FR-13 | **Gabung PDF** | Pilih 2+ PDF → satu PDF berurutan. Maksimal 60 halaman per proses. |
+| FR-14 | **Pisah PDF** | Pilih PDF → masukkan rentang (`1-3, 5`) → PDF baru hanya berisi halaman itu. |
+| FR-15 | **Ukuran halaman** | Auto, A4, F4 (215×330 mm), Letter, Legal. F4 untuk kebutuhan dokumen Indonesia. |
+| FR-16 | **Margin** | Tanpa (0 pt), Kecil (12 pt), Normal (24 pt). |
+| FR-17 | **Filter** | Warna, Abu-abu, Hitam-putih (threshold), Cerah (kontras). |
+| FR-18 | **Target custom** | Input KB (20–102.400) dengan validasi. |
+| FR-19 | **Nama file** | Nama kustom, ekstensi `.pdf` otomatis, sanitasi karakter ilegal. |
+| FR-20 | **Rotasi per foto** | Tombol putar 90° pada tiap item; ikut tersimpan saat layar diputar. |
+| FR-21 | **Pratinjau hasil** | Halaman 1 dirender dari PDF yang baru disimpan (`PdfRenderer`) — sekaligus bukti file bisa dibuka. |
+| FR-22 | **Ganti nama di riwayat** | Update `DISPLAY_NAME` MediaStore tanpa izin storage. |
+
+### 14.2 Batasan teknis yang disengaja
+
+- **PDF lama di-rasterisasi.** Ukuran byte hanya bisa dijamin jika halaman menjadi gambar. Teks tidak bisa dicari/di-copy. Ini ditulis jelas di layar Alat PDF, bukan disembunyikan.
+- **Maksimal 60 halaman** per proses untuk menjaga RAM di perangkat 2 GB.
+- **PDF terkunci kata sandi** belum didukung; pesan error menjelaskan.
+- Ukuran halaman asli dipertahankan pada alat PDF (mode Auto), karena mengubahnya bisa merusak tata letak dokumen.
+
+### 14.3 Alur alat PDF
+
+```
+Alat PDF
+ ├─ Kompres PDF → pilih 1 PDF → target/filter → PDF baru
+ ├─ Gabung PDF  → pilih 2+ PDF → urutan sesuai pilihan → satu PDF
+ └─ Pisah PDF   → pilih 1 PDF → "1-3, 5" → PDF baru
+        └─ progress per halaman → hasil + pratinjau → bagikan
+```
+
+### 14.4 Non-goals v1.1
+
+OCR, password protect, watermark, nomor halaman, anotasi, tanda tangan, konversi Office, PDF → JPG, dan batch kompres. Alasan ada di [RESEARCH.md §7.2](RESEARCH.md#72-celah-yang-belum-diambil-dan-alasannya).

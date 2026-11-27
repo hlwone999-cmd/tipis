@@ -19,6 +19,36 @@ import java.util.TimeZone;
  */
 public final class PdfBuilder {
 
+    /** Ukuran halaman dalam point (1 pt = 1/72 inci). */
+    public enum PageMode {
+        /** Mengikuti rasio gambar, sisi terpanjang 842 pt. */
+        AUTO(0f, 0f),
+        A4(595.28f, 841.89f),
+        /** Folio/F4: 215 x 330 mm. */
+        F4(609.45f, 935.43f),
+        LETTER(612f, 792f),
+        LEGAL(612f, 1008f);
+
+        public final float width;
+        public final float height;
+
+        PageMode(float width, float height) {
+            this.width = width;
+            this.height = height;
+        }
+
+        public static PageMode fromKey(String key, PageMode fallback) {
+            if (key == null) {
+                return fallback;
+            }
+            try {
+                return valueOf(key);
+            } catch (IllegalArgumentException e) {
+                return fallback;
+            }
+        }
+    }
+
     public static final class Page {
         final byte[] jpeg;
         final int width;
@@ -37,18 +67,22 @@ public final class PdfBuilder {
         }
     }
 
-    private static final float A4_WIDTH = 595f;
-    private static final float A4_HEIGHT = 842f;
-    private static final float A4_MARGIN = 24f;
     private static final float PHOTO_MAX_SIDE = 842f;
 
-    private final boolean a4;
+    private final PageMode mode;
+    private final float margin;
     private final String title;
     private final List<Page> pages = new ArrayList<>();
 
-    public PdfBuilder(boolean a4, String title) {
-        this.a4 = a4;
+    public PdfBuilder(PageMode mode, float marginPt, String title) {
+        this.mode = mode == null ? PageMode.A4 : mode;
+        this.margin = Math.max(0f, marginPt);
         this.title = title == null ? "TIPIS" : title;
+    }
+
+    /** Kompatibilitas: true = A4 bermargin 24 pt, false = mengikuti foto. */
+    public PdfBuilder(boolean a4, String title) {
+        this(a4 ? PageMode.A4 : PageMode.AUTO, a4 ? 24f : 0f, title);
     }
 
     public PdfBuilder addPage(byte[] jpeg, int width, int height) {
@@ -86,7 +120,7 @@ public final class PdfBuilder {
         obj(out, offsets, 2, "<< /Type /Pages /Count " + n + " /Kids [" + kids + "] >>");
 
         obj(out, offsets, 3, "<< /Title (" + escape(title) + ")"
-                + " /Producer (TIPIS 1.0)"
+                + " /Producer (TIPIS 1.1)"
                 + " /Creator (TIPIS)"
                 + " /CreationDate (" + pdfDate() + ") >>");
 
@@ -148,18 +182,21 @@ public final class PdfBuilder {
 
     /** {pageWidth, pageHeight, drawWidth, drawHeight, x, y} */
     private float[] pageBox(Page page) {
-        if (a4) {
-            float scale = Math.min((A4_WIDTH - 2 * A4_MARGIN) / page.width,
-                    (A4_HEIGHT - 2 * A4_MARGIN) / page.height);
+        if (mode == PageMode.AUTO) {
+            float scale = PHOTO_MAX_SIDE / Math.max(page.width, page.height);
             float dw = page.width * scale;
             float dh = page.height * scale;
-            return new float[]{A4_WIDTH, A4_HEIGHT, dw, dh,
-                    (A4_WIDTH - dw) / 2f, (A4_HEIGHT - dh) / 2f};
+            return new float[]{dw, dh, dw, dh, 0f, 0f};
         }
-        float scale = PHOTO_MAX_SIDE / Math.max(page.width, page.height);
+
+        float pw = mode.width;
+        float ph = mode.height;
+        // Margin tidak boleh memakan lebih dari seperempat halaman terpendek.
+        float m = Math.min(margin, Math.min(pw, ph) / 4f);
+        float scale = Math.min((pw - 2 * m) / page.width, (ph - 2 * m) / page.height);
         float dw = page.width * scale;
         float dh = page.height * scale;
-        return new float[]{dw, dh, dw, dh, 0f, 0f};
+        return new float[]{pw, ph, dw, dh, (pw - dw) / 2f, (ph - dh) / 2f};
     }
 
     private int totalJpegBytes() {
