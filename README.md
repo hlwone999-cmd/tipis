@@ -6,14 +6,14 @@
   <a href="https://github.com/hlwone999-cmd/tipis/actions/workflows/android.yml"><img alt="Android CI" src="https://github.com/hlwone999-cmd/tipis/actions/workflows/android.yml/badge.svg"></a>
   <a href="https://github.com/hlwone999-cmd/tipis/releases"><img alt="Release" src="https://img.shields.io/github/v/release/hlwone999-cmd/tipis?color=C9F24B&amp;label=release"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-0E1116?logo=android&amp;logoColor=C9F24B">
-  <img alt="APK" src="https://img.shields.io/badge/APK-2.31%20MB-C9F24B?labelColor=0E1116">
+  <img alt="APK" src="https://img.shields.io/badge/APK-2.33%20MB-C9F24B?labelColor=0E1116">
 </p>
 
 # TIPIS
 
 **Foto jadi PDF tipis. Tanpa internet, tanpa iklan, tanpa akun.**
 
-TIPIS mengubah foto dokumen (KTP, ijazah, struk, tugas) menjadi **satu PDF** dengan ukuran yang bisa ditentukan, dan **mengompres / menggabung / memisah PDF yang sudah ada**. Semua diproses di dalam HP: **100 KB, 200 KB, 500 KB, 1 MB, atau custom**.
+TIPIS mengubah foto dokumen (KTP, ijazah, struk, tugas) menjadi **satu PDF** dengan ukuran yang bisa ditentukan, **mengompres / menggabung / memisah PDF**, dan **mengedit PDF langsung** (teks, tanda tangan, sorot, tutup teks). Semua diproses di dalam HP: **100 KB, 200 KB, 500 KB, 1 MB, atau custom**.
 
 > Dibuat untuk momen yang bikin panik: portal CPNS/lamaran meminta PDF di bawah 200 KB, file scan-mu 4 MB, dan kamu sedang tidak punya kuota.
 
@@ -28,7 +28,7 @@ TIPIS mengubah foto dokumen (KTP, ijazah, struk, tugas) menjadi **satu PDF** den
 | Iklan | Ya | **Tidak ada** |
 | Akun | Sering wajib | **Tidak perlu** |
 | Target ukuran | Perkiraan | **Byte-level, 100/200/500 KB + custom** |
-| Ukuran APK | 30–100 MB | **2,31 MB** |
+| Ukuran APK | 30–100 MB | **2,33 MB** |
 
 **Bukti, bukan klaim:** `AndroidManifest.xml` proyek ini tidak memiliki `android.permission.INTERNET`. Kamu bisa cek sendiri di *Pengaturan → Aplikasi → TIPIS → Izin* — tidak ada izin sistem apa pun.
 
@@ -36,7 +36,7 @@ TIPIS mengubah foto dokumen (KTP, ijazah, struk, tugas) menjadi **satu PDF** den
 
 ---
 
-## Fitur (v1.1)
+## Fitur (v1.2)
 
 ### Foto → PDF
 - Pilih hingga **10 foto** dari galeri atau kamera, atur urutan, hapus, dan **putar 90°** per foto.
@@ -51,6 +51,12 @@ TIPIS mengubah foto dokumen (KTP, ijazah, struk, tugas) menjadi **satu PDF** den
 - Halaman dirender ulang secara lokal; maksimal 60 halaman per proses.
 - **Pratinjau halaman 1** di layar hasil, dirender langsung dari PDF yang tersimpan.
 
+### Edit PDF (baru di v1.2)
+- Buka PDF dari **Alat PDF** atau tombol **Edit PDF** di layar hasil.
+- **Tambah teks**, **gambar/tanda tangan**, **sorot** (highlight), **tutup teks** (whiteout), **hapus anotasi**, dan **undo**.
+- Navigasi halaman; simpan sebagai PDF baru di `Download/Tipis/`.
+- Catatan: anotasi ditempel di atas halaman. Untuk mengganti teks asli, tutup dengan kotak putih lalu tulis teks baru — tanpa perlu convert ke Word.
+
 ### Umum
 - Hasil disimpan ke **`Download/Tipis/`** lewat MediaStore (tanpa izin storage).
 - **Bagikan**, **buka**, **ganti nama**, dan **hapus** dari riwayat.
@@ -62,9 +68,9 @@ TIPIS mengubah foto dokumen (KTP, ijazah, struk, tugas) menjadi **satu PDF** den
 
 APK release tersedia di halaman [Releases](../../releases).
 
-- Android **10+** (API 29) · **2,31 MB** (2.417.564 byte)
-- APK ditandatangani; verifikasi dengan `apksigner verify --print-certs tipis-1.1.0.apk`
-- SHA-256: `C45AB2FEEF97ABF32857BAEBEC3F67E0F8A148082DA68EC7A9F098423232DE78`
+- Android **10+** (API 29) · **2,33 MB** (2.441.088 byte)
+- APK ditandatangani; verifikasi dengan `apksigner verify --print-certs tipis-1.2.0.apk`
+- SHA-256: `73BF11F3AB185524C1B1A0F84E0F41E645D540AF475F5673E60BCE8CB781AA12`
 
 ---
 
@@ -123,6 +129,10 @@ app/src/main/java/id/tipis/app/
 ├── PdfToolsActivity.java       # kompres / gabung / pisah PDF
 ├── ResultActivity.java         # hasil + pratinjau halaman 1
 ├── HistoryActivity.java        # riwayat, buka, bagikan, ganti nama, hapus
+├── PdfEditorActivity.java      # editor anotasi (teks, TTD, sorot, tutup)
+├── editor/
+│   ├── EditMark.java           # model anotasi (koordinat ternormalisasi)
+│   └── PdfEditView.java        # kanvas sentuh + undo
 ├── pdf/
 │   ├── PdfBuilder.java         # penulis PDF minimal (pure Java)
 │   ├── JpegCompressor.java     # kompresi ke anggaran byte
@@ -152,9 +162,10 @@ Hasilnya PDF dua halaman yang bisa dibuka di viewer standar. Struktur xref diver
 
 ## Batasan
 
-- **PDF lama di-rasterisasi**: setelah dikompres/digabung, teks tidak lagi bisa dicari atau di-copy. Ini trade-off agar ukuran byte bisa dijamin 100% offline.
-- Maksimal **60 halaman** per proses alat PDF, **10 foto** per PDF.
-- Belum ada OCR, password protect, watermark, nomor halaman, anotasi, atau konversi Office.
+- **Editor PDF berbasis anotasi (overlay)**, bukan reflow teks seperti Word. Untuk mengganti kata di tengah paragraf, tutup dengan kotak putih lalu tulis ulang.
+- **PDF lama di-rasterisasi** saat dikompres/digabung/diedit: teks tidak lagi bisa dicari atau di-copy. Ini trade-off agar ukuran byte bisa dijamin 100% offline.
+- Maksimal **60 halaman** per proses alat PDF, **30 halaman** di editor, **10 foto** per PDF.
+- Belum ada OCR, password protect, watermark, nomor halaman, anotasi komentar, tabel, atau ekspor DOCX.
 - Belum diuji pada perangkat fisik saat rilis ini dibuat; lihat [docs/TESTING.md](docs/TESTING.md).
 - Fokus Android; belum ada versi iOS.
 

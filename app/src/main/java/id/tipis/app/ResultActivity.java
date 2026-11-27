@@ -98,6 +98,15 @@ public final class ResultActivity extends AppCompatActivity {
         findViewById(R.id.btnHistory).setOnClickListener(v ->
                 startActivity(new Intent(this, HistoryActivity.class)));
 
+        findViewById(R.id.btnEdit).setOnClickListener(v -> {
+            if (uri == null) {
+                return;
+            }
+            Intent edit = new Intent(this, PdfEditorActivity.class);
+            edit.putExtra(PdfEditorActivity.EXTRA_URI, uri.toString());
+            startActivity(edit);
+        });
+
         findViewById(R.id.btnDone).setOnClickListener(v -> finish());
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
     }

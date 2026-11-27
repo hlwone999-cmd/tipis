@@ -242,6 +242,18 @@
                 app:iconTint="@color/ink" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnEdit"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/btn_edit_pdf"
+                android:textColor="@color/ink"
+                android:textSize="13sp"
+                app:icon="@drawable/ic_edit"
+                app:iconTint="@color/ink" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnHistory"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"

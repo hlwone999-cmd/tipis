@@ -53,6 +53,7 @@ public final class PdfToolsActivity extends AppCompatActivity {
     private ActivityResultLauncher<Intent> compressPicker;
     private ActivityResultLauncher<Intent> mergePicker;
     private ActivityResultLauncher<Intent> splitPicker;
+    private ActivityResultLauncher<Intent> editPicker;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -73,6 +74,7 @@ public final class PdfToolsActivity extends AppCompatActivity {
         findViewById(R.id.cardCompress).setOnClickListener(v -> pickPdf(false, compressPicker));
         findViewById(R.id.cardMerge).setOnClickListener(v -> pickPdf(true, mergePicker));
         findViewById(R.id.cardSplit).setOnClickListener(v -> pickPdf(false, splitPicker));
+        findViewById(R.id.cardEdit).setOnClickListener(v -> pickPdf(false, editPicker));
 
         registerPickers();
         setupChips();
@@ -105,6 +107,16 @@ public final class PdfToolsActivity extends AppCompatActivity {
                     Uri uri = singleUri(result);
                     if (uri != null) {
                         loadPageCount(uri);
+                    }
+                });
+
+        editPicker = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(), result -> {
+                    Uri uri = singleUri(result);
+                    if (uri != null) {
+                        Intent intent = new Intent(this, PdfEditorActivity.class);
+                        intent.putExtra(PdfEditorActivity.EXTRA_URI, uri.toString());
+                        startActivity(intent);
                     }
                 });
     }

@@ -6,7 +6,7 @@
 |---|---|
 | Nama produk | TIPIS |
 | Package | `id.tipis.app` |
-| Versi dokumen | 1.1 (MVP + alat PDF) |
+| Versi dokumen | 1.2 (MVP + alat PDF + editor) |
 | Tanggal | 27 November 2026 |
 | Platform | Android 10+ (API 29), target SDK 34 |
 | Model distribusi | APK mandiri via GitHub Releases (tanpa server, tanpa VPS) |
@@ -357,3 +357,48 @@ Alat PDF
 ### 14.4 Non-goals v1.1
 
 OCR, password protect, watermark, nomor halaman, anotasi, tanda tangan, konversi Office, PDF → JPG, dan batch kompres. Alasan ada di [RESEARCH.md §7.2](RESEARCH.md#72-celah-yang-belum-diambil-dan-alasannya).
+
+---
+
+## 15. Pembaruan v1.2 — Edit PDF langsung
+
+Masalah yang disasar: orang punya PDF, ingin mengubah sedikit (isi form, tanda tangan, koreksi), tetapi harus convert ke Word dulu — dan hasilnya sering berantakan.
+
+### 15.1 Fitur
+
+| ID | Fitur | Perilaku |
+|---|---|---|
+| FR-23 | **Buka di editor** | Dari Alat PDF atau tombol Edit di layar hasil. Maksimal 30 halaman. |
+| FR-24 | **Tambah teks** | Ketuk halaman → tulis teks → ditempel di titik itu. Ukuran mengikuti lebar halaman. |
+| FR-25 | **Gambar / tanda tangan** | Pilih gambar (foto TTD) → ketuk halaman → ditempel dengan lebar 40% halaman. |
+| FR-26 | **Sorot** | Seret kotak → highlight kuning transparan. |
+| FR-27 | **Tutup teks (whiteout)** | Seret kotak putih untuk menutup teks lama, lalu tambahkan teks baru di atasnya. |
+| FR-28 | **Hapus anotasi + undo** | Ketuk anotasi untuk menghapus; undo hingga 30 langkah per halaman. |
+| FR-29 | **Simpan** | Semua halaman + anotasi disusun menjadi PDF baru (raster, kualitas 84) dan disimpan ke `Download/Tipis/`. |
+
+### 15.2 Keputusan produk: bukan clone Microsoft Word
+
+Menyalin seluruh Word berarti membangun editor rich-text dengan reflow, tabel, style, header/footer, track changes, dan mesin DOCX — proyek berbulan-bulan, APK puluhan MB, dan tetap tidak menyelesaikan masalah utama: **PDF-nya sudah jadi dan tata letaknya harus dipertahankan**.
+
+Yang dibutuhkan 80% pengguna:
+1. Mengisi form/kertas kosong.
+2. Menandatangani.
+3. Mengoreksi kecil (tutup teks salah, tulis ulang).
+4. Menyorot bagian penting.
+
+Editor overlay memenuhi keempatnya, 100% offline, tanpa mengubah tata letak asli.
+
+### 15.3 Batasan yang disengaja
+
+- Teks asli tidak diedit ulang (tidak ada reflow); gunakan whiteout + teks baru.
+- Ekspor merasterisasi halaman (konsekuensi dari pipeline PDF yang sama).
+- Belum ada hapus/putar/tambah halaman di editor — gunakan Pisah/Gabung.
+- Belum ada tabel, komentar, tanda tangan digital tersertifikasi, atau ekspor DOCX.
+
+### 15.4 DoD v1.2
+
+- [x] APK v1.2.0 ter-build (2,33 MB), lolos `apksigner` + `zipalign`.
+- [x] `PdfEditorActivity` terdaftar, tanpa izin INTERNET.
+- [x] Teks/gambar/sorot/tutup/undo tersimpan ke PDF baru.
+- [ ] Uji sentuh & ekspor editor di perangkat fisik (belum ada perangkat).
+- [x] Source, PRD, dan APK dipublikasikan (release v1.2.0).

@@ -168,4 +168,30 @@
     <string name="rename_hint">Nama baru</string>
     <string name="rename_done">Nama diperbarui</string>
     <string name="rename_failed">Gagal mengganti nama.</string>
+
+    <!-- v1.2: editor PDF -->
+    <string name="tool_edit_title">Edit PDF</string>
+    <string name="tool_edit_desc">Tambah teks, TTD, sorot, dan tutup teks.</string>
+    <string name="editor_title">Edit PDF</string>
+    <string name="editor_page">Halaman %1$d/%2$d</string>
+    <string name="editor_note">Anotasi ditambahkan di atas halaman. Untuk mengganti teks asli, tutup dengan kotak putih lalu tulis teks baru.</string>
+    <string name="editor_text">Teks</string>
+    <string name="editor_highlight">Sorot</string>
+    <string name="editor_whiteout">Tutup</string>
+    <string name="editor_image">TTD</string>
+    <string name="editor_erase">Hapus</string>
+    <string name="editor_undo">Undo</string>
+    <string name="editor_save">Simpan PDF</string>
+    <string name="editor_text_title">Tambah teks</string>
+    <string name="editor_text_hint">Tulis teks…</string>
+    <string name="editor_text_helper">Teks ditempatkan di titik yang kamu ketuk.</string>
+    <string name="editor_text_empty">Teks tidak boleh kosong.</string>
+    <string name="editor_image_hint">Ketuk halaman untuk menempatkan gambar atau tanda tangan.</string>
+    <string name="editor_loading">Membuka PDF…</string>
+    <string name="editor_exporting">Menyimpan PDF…</string>
+    <string name="editor_page_limit">Maksimal %1$d halaman untuk diedit.</string>
+    <string name="editor_open_error">PDF tidak bisa dibuka untuk diedit.</string>
+    <string name="editor_image_error">Gambar tidak bisa dibaca.</string>
+    <string name="editor_image_placed">Gambar ditempatkan</string>
+    <string name="btn_edit_pdf">Edit PDF</string>
 </resources>

@@ -112,6 +112,47 @@ Dibandingkan tiga pembanding utama di Play Store (27 Nov 2026):
 - "Offline" tetapi mengumpulkan ID perangkat → TIPIS tidak punya izin internet.
 - APK 20–100 MB → TIPIS 2,31 MB, bisa dikirim lewat WhatsApp.
 
+## 8. Celah "edit PDF" (v1.2)
+
+### 8.1 Workflow yang menyakitkan
+
+Keluhan yang berulang: untuk mengubah satu kata di PDF, orang harus **PDF → Word → edit → PDF**. Masalahnya:
+
+- Tata letak berubah, font hilang, tabel berantakan.
+- Butuh aplikasi Office, akun, atau internet.
+- File sensitif (KTP, kontrak) diunggah ke layanan konversi.
+- Hasil konversi balik ke PDF sering menambah halaman atau mengubah margin.
+
+### 8.2 Siapa yang sudah mengisi celah ini
+
+| Kebutuhan | iLovePDF | Adobe Acrobat | Aplikasi kecil | **TIPIS v1.2** |
+|---|---|---|---|---|
+| Tambah teks di PDF | ✅ | ✅ | sebagian | ✅ |
+| Tanda tangan gambar | ✅ | ✅ | sebagian | ✅ |
+| Sorot | ✅ | ✅ | ✅ | ✅ |
+| Tutup teks (whiteout) | sebagian | ✅ | ❌ | ✅ |
+| Hapus anotasi + undo | ✅ | ✅ | sebagian | ✅ |
+| Edit teks asli / reflow | sebagian | ✅ | ❌ | ❌ (overlay) |
+| Tabel / gaya Word | ❌ | ❌ | ❌ | ❌ |
+| Ekspor DOCX | ✅ | ✅ | ❌ | ❌ |
+| 100% offline | ❌ | ❌ | sebagian | ✅ |
+| Tanpa langganan | ❌ | ❌ | iklan | ✅ |
+
+### 8.3 Kenapa TIPIS tidak menyalin Word
+
+- Word adalah editor **reflow**: teks mengalir ulang, tabel dan style dihitung. PDF adalah format **fixed-layout**. Menyatukan keduanya butuh mesin layout + DOCX, bukan fitur tambahan.
+- Menyalin semua fitur Word akan membuat APK puluhan MB, melanggar posisi TIPIS (2,33 MB, offline, tanpa izin).
+- Nilai yang dicari pengguna bukan "Word di dalam PDF", melainkan **tidak perlu convert**.
+
+### 8.4 Celah yang masih terbuka
+
+- Edit teks asli tanpa menutupnya (butuh parser content stream + font).
+- Hapus/putar/tambah halaman di editor.
+- Komentar, stempel, nomor halaman, watermark.
+- Ekspor DOCX/Office.
+
+Semua cocok menjadi roadmap v1.3+ jika ada bukti permintaan dari pengguna.
+
 ## Sumber
 
 - https://play.google.com/store/search?q=compress%20pdf%20offline&c=apps

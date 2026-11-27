@@ -59,6 +59,7 @@ public final class PhotoAdapter extends RecyclerView.Adapter<PhotoAdapter.Holder
             holder.size.setVisibility(View.GONE);
         }
         holder.index.setText(String.valueOf(position + 1));
+        holder.thumb.setRotation(item.rotation);
         Thumbs.load(holder.itemView.getContext(), item.uri, holder.thumb, 180);
 
         holder.up.setEnabled(position > 0);
