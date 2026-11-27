@@ -18,9 +18,11 @@ public final class EditMark {
     public final String text;
     public final float textSize;
     public final Bitmap bitmap;
+    /** Teks pengganti: ukuran huruf dihitung agar pas di dalam kotak. */
+    public final boolean fitBox;
 
     private EditMark(int type, float x1, float y1, float x2, float y2,
-                     String text, float textSize, Bitmap bitmap) {
+                     String text, float textSize, Bitmap bitmap, boolean fitBox) {
         this.type = type;
         this.x1 = Math.min(x1, x2);
         this.y1 = Math.min(y1, y2);
@@ -29,16 +31,28 @@ public final class EditMark {
         this.text = text;
         this.textSize = textSize;
         this.bitmap = bitmap;
+        this.fitBox = fitBox;
     }
 
     public static EditMark text(float x, float y, String text, float size) {
-        int length = text == null ? 0 : text.length();
-        float width = Math.min(0.96f, Math.max(0.04f, length * size * 0.55f));
-        return new EditMark(TEXT, x, y, x + width, y + size * 1.45f, text, size, null);
+        String[] lines = text == null ? new String[]{""} : text.split("\n", -1);
+        int longest = 1;
+        for (String line : lines) {
+            longest = Math.max(longest, line.length());
+        }
+        float width = Math.min(0.96f, Math.max(0.04f,
+                longest * size * 0.58f + size * 0.6f));
+        float height = size * 1.45f * Math.max(1, lines.length);
+        return new EditMark(TEXT, x, y, x + width, y + height, text, size, null, false);
+    }
+
+    /** Teks pengganti yang mengisi kotak hasil seret pengguna. */
+    public static EditMark replaceText(float x1, float y1, float x2, float y2, String text) {
+        return new EditMark(TEXT, x1, y1, x2, y2, text, 0f, null, true);
     }
 
     public static EditMark rect(int type, float x1, float y1, float x2, float y2) {
-        return new EditMark(type, x1, y1, x2, y2, null, 0f, null);
+        return new EditMark(type, x1, y1, x2, y2, null, 0f, null, false);
     }
 
     public static EditMark image(float centerX, float centerY, float widthFraction,
@@ -46,7 +60,7 @@ public final class EditMark {
         return new EditMark(IMAGE,
                 centerX - widthFraction / 2f, centerY - heightFraction / 2f,
                 centerX + widthFraction / 2f, centerY + heightFraction / 2f,
-                null, 0f, bitmap);
+                null, 0f, bitmap, false);
     }
 
     public boolean contains(float x, float y) {

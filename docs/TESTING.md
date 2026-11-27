@@ -31,21 +31,21 @@ Hasil (gambar 1600 × 1100, 2 halaman):
 
 Semua halaman memiliki satu XObject `/Im0` dengan filter `DCTDecode`, xref valid, dan metadata terbaca.
 
-## 3. Uji APK v1.3.0
+## 3. Uji APK v1.4.0
 
 ```
-BUILD SUCCESSFUL in 6m 30s
-2.507.760 byte (2,39 MB)
+BUILD SUCCESSFUL in 8m 21s
+2.511.380 byte (2,40 MB)
 ```
 
 | Pemeriksaan | Hasil |
 |---|---|
-| Versi | `1.3.0` (versionCode 4), minSdk 29, target 34 |
+| Versi | `1.4.0` (versionCode 5), minSdk 29, target 34 |
 | Activity | Main, Result, History, PdfTools, PdfEditor |
 | Izin | Hanya signature internal AndroidX; **tanpa INTERNET/CAMERA/storage** |
 | `apksigner verify` | Lulus |
 | `zipalign -c -v 4` | `Verification succesful` |
-| SHA-256 APK | `547F9D3208428F5FD2E874A44C0B953B437164D931B451F5705167A6C192977A` |
+| SHA-256 APK | `A395D3D29ECC21AAAAA815A6D5116CC935967CE17B71DFFB928C4C86AAF86AD7` |
 | Sertifikat SHA-256 | `5d5560c9f2eef23bb71ac6258cf908e3f9ee6195a2a5c050724a77caad9dd08d` |
 
 R8 + `shrinkResources`; enum `id.tipis.app.pdf.**` dikecualikan dari obfuscation karena namanya dipakai di preferensi.
@@ -57,7 +57,8 @@ R8 + `shrinkResources`; enum `id.tipis.app.pdf.**` dikecualikan dari obfuscation
 - `PdfRenderer` + `ParcelFileDescriptor` dipakai di thread tunggal; halaman dirender satu per satu.
 - Ekspor memakai `PdfBuilder` yang sama dengan pipeline yang sudah lolos pypdf strict.
 - Koordinat anotasi dinormalisasi (0..1), sehingga tetap proporsional saat layar dan ekspor berbeda ukuran.
-- Batas 30 halaman, undo 30 langkah per halaman, PDF terkunci ditolak dengan pesan.
+- Batas 30 halaman sudah dihapus; editor merender satu halaman per waktu, tetapi PDF sangat besar tetap lebih lama diekspor.
+- Undo 30 langkah per halaman, PDF terkunci ditolak dengan pesan.
 - `configChanges` mencegah activity dibuat ulang saat rotasi ketika editor terbuka.
 
 Risiko sampai diuji di HP:
@@ -81,10 +82,13 @@ Risiko sampai diuji di HP:
 - [ ] PDF berpassword → pesan jelas, tidak crash.
 
 ### Editor PDF
-- [ ] Ketuk halaman → tambah teks → muncul di titik sentuh.
+- [ ] Ketuk halaman → tambah teks → muncul dengan latar putih, tidak menimpa teks asli.
+- [ ] Ketuk teks tambahan → dialog Ubah teks muncul dengan isi lama.
+- [ ] Tool Ganti → seret di atas teks asli → tulis pengganti → area tertutup dan teks baru pas.
 - [ ] Pilih TTD/gambar → ketuk → gambar proporsional.
 - [ ] Seret sorot dan kotak putih.
 - [ ] Hapus anotasi, undo mengembalikan.
+- [ ] Buka PDF >30 halaman → semua halaman bisa diedit tanpa pesan batas.
 - [ ] Pindah halaman; anotasi tiap halaman tidak tercampur.
 - [ ] Simpan → PDF baru bisa dibuka, anotasi terlihat, jumlah halaman sama.
 - [ ] Kembali saat menyimpan tidak mematikan proses (tombol back diblokir).

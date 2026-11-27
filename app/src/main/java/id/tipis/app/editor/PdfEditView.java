@@ -26,9 +26,13 @@ public final class PdfEditView extends View {
     public static final int TOOL_WHITE = 2;
     public static final int TOOL_IMAGE = 3;
     public static final int TOOL_ERASE = 4;
+    public static final int TOOL_REPLACE = 5;
 
     public interface Listener {
-        void onTextTap(float x, float y);
+        /** @param editingIndex index teks yang diketuk, atau -1 untuk teks baru. */
+        void onTextTap(float x, float y, int editingIndex);
+
+        void onReplaceTap(float x1, float y1, float x2, float y2);
 
         void onImagePlaced();
     }
@@ -109,6 +113,50 @@ public final class PdfEditView extends View {
         invalidate();
     }
 
+    /** Menutup area dengan kotak putih lalu menaruh teks pengganti. */
+    public void addReplacement(float x1, float y1, float x2, float y2, String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return;
+        }
+        snapshot();
+        marks.add(EditMark.rect(EditMark.WHITE, x1, y1, x2, y2));
+        marks.add(EditMark.replaceText(x1, y1, x2, y2, text.trim()));
+        invalidate();
+    }
+
+    public String textAt(int index) {
+        if (index < 0 || index >= marks.size()) {
+            return "";
+        }
+        EditMark mark = marks.get(index);
+        return mark.type == EditMark.TEXT && mark.text != null ? mark.text : "";
+    }
+
+    public void replaceTextAt(int index, String text) {
+        if (index < 0 || index >= marks.size() || text == null || text.trim().isEmpty()) {
+            return;
+        }
+        EditMark old = marks.get(index);
+        if (old.type != EditMark.TEXT) {
+            return;
+        }
+        snapshot();
+        marks.set(index, old.fitBox
+                ? EditMark.replaceText(old.x1, old.y1, old.x2, old.y2, text.trim())
+                : EditMark.text(old.x1, old.y1, text.trim(), old.textSize));
+        invalidate();
+    }
+
+    private int findTextIndex(float x, float y) {
+        for (int i = marks.size() - 1; i >= 0; i--) {
+            EditMark mark = marks.get(i);
+            if (mark.type == EditMark.TEXT && mark.contains(x, y)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     public void undo() {
         if (undo.isEmpty()) {
             return;
@@ -146,7 +194,8 @@ public final class PdfEditView extends View {
         for (EditMark mark : marks) {
             drawMark(canvas, mark);
         }
-        if (dragging && (tool == TOOL_HIGHLIGHT || tool == TOOL_WHITE)) {
+        if (dragging && (tool == TOOL_HIGHLIGHT || tool == TOOL_WHITE
+                || tool == TOOL_REPLACE)) {
             canvas.drawRect(
                     pageRect.left + Math.min(downX, moveX) * pageRect.width(),
                     pageRect.top + Math.min(downY, moveY) * pageRect.height(),
@@ -166,15 +215,7 @@ public final class PdfEditView extends View {
 
         switch (mark.type) {
             case EditMark.TEXT:
-                textPaint.setTextSize(mark.textSize * pageRect.width());
-                textPaint.setColor(Color.BLACK);
-                String[] lines = mark.text == null ? new String[]{""} : mark.text.split("\n", -1);
-                float lineHeight = textPaint.getTextSize() * 1.28f;
-                float baseline = rect.top + textPaint.getTextSize();
-                for (String line : lines) {
-                    canvas.drawText(line, rect.left, baseline, textPaint);
-                    baseline += lineHeight;
-                }
+                drawText(canvas, mark, rect);
                 break;
             case EditMark.HIGHLIGHT:
                 fillPaint.setColor(0x66FFEB3B);
@@ -202,6 +243,40 @@ public final class PdfEditView extends View {
         float drawHeight = page.getHeight() * scale;
         pageRect.set((width - drawWidth) / 2f, (height - drawHeight) / 2f,
                 (width + drawWidth) / 2f, (height + drawHeight) / 2f);
+    }
+
+    /** Teks selalu punya latar putih agar tidak menimpa teks asli. */
+    private void drawText(Canvas canvas, EditMark mark, RectF rect) {
+        String[] lines = mark.text == null ? new String[]{""} : mark.text.split("\n", -1);
+        int longest = 1;
+        for (String line : lines) {
+            longest = Math.max(longest, line.length());
+        }
+
+        float textSize;
+        if (mark.fitBox) {
+            textSize = Math.min(
+                    rect.width() / Math.max(1f, longest * 0.58f),
+                    rect.height() / Math.max(1f, lines.length * 1.28f));
+        } else {
+            textSize = mark.textSize * pageRect.width();
+        }
+        textSize = Math.max(6f, textSize);
+
+        fillPaint.setColor(Color.WHITE);
+        canvas.drawRect(rect, fillPaint);
+
+        textPaint.setTextSize(textSize);
+        textPaint.setColor(Color.BLACK);
+        int save = canvas.save();
+        canvas.clipRect(rect);
+        float lineHeight = textSize * 1.28f;
+        float baseline = rect.top + textSize;
+        for (String line : lines) {
+            canvas.drawText(line, rect.left + textSize * 0.15f, baseline, textPaint);
+            baseline += lineHeight;
+        }
+        canvas.restoreToCount(save);
     }
 
     @Override
@@ -245,7 +320,13 @@ public final class PdfEditView extends View {
     private void handleUp(float x, float y) {
         if (tool == TOOL_TEXT) {
             if (!dragging && listener != null) {
-                listener.onTextTap(x, y);
+                listener.onTextTap(x, y, findTextIndex(x, y));
+            }
+            return;
+        }
+        if (tool == TOOL_REPLACE) {
+            if (dragging && listener != null) {
+                listener.onReplaceTap(downX, downY, x, y);
             }
             return;
         }

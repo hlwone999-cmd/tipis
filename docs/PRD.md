@@ -368,7 +368,7 @@ Masalah yang disasar: orang punya PDF, ingin mengubah sedikit (isi form, tanda t
 
 | ID | Fitur | Perilaku |
 |---|---|---|
-| FR-23 | **Buka di editor** | Dari Alat PDF atau tombol Edit di layar hasil. Maksimal 30 halaman. |
+| FR-23 | **Buka di editor** | Dari Alat PDF atau tombol Edit di layar hasil. Tanpa batas jumlah halaman. |
 | FR-24 | **Tambah teks** | Ketuk halaman → tulis teks → ditempel di titik itu. Ukuran mengikuti lebar halaman. |
 | FR-25 | **Gambar / tanda tangan** | Pilih gambar (foto TTD) → ketuk halaman → ditempel dengan lebar 40% halaman. |
 | FR-26 | **Sorot** | Seret kotak → highlight kuning transparan. |
@@ -444,3 +444,28 @@ Bottom navigation
 - [x] Filmstrip, aksi foto, pengaturan dilipat, grid alat, thumbnail riwayat terimplementasi.
 - [ ] Uji sentuh & perpindahan tab di perangkat fisik (belum ada perangkat).
 - [x] Source & APK dipublikasikan (release v1.3.0).
+
+---
+
+## 17. Pembaruan v1.4 — Edit teks & tanpa batas halaman
+
+### 17.1 Masalah yang diperbaiki
+
+1. **Batas 30 halaman** di editor dihapus. Editor merender satu halaman pada satu waktu, sehingga tidak perlu cap; PDF besar hanya lebih lama diekspor.
+2. **Teks tambahan bisa diubah**: ketuk teks yang sudah ditempel dengan tool **Teks** → dialog edit muncul dengan isi lama.
+3. **Ganti teks asli**: tool **Ganti** → seret kotak di atas teks lama → area ditutup putih → tulis teks pengganti. Teks pengganti menyesuaikan ukuran kotak.
+4. **Bug teks menimpa**: setiap teks (baru maupun pengganti) kini digambar di atas **latar putih** dan di-clip ke kotaknya, sehingga tidak lagi bertumpuk dengan teks asli.
+
+### 17.2 Batasan yang tetap ada
+
+- Ini tetap **overlay**, bukan penulisan ulang content stream PDF. Teks asli di bawah kotak putih tidak berubah; hasil akhir secara visual sudah tergantikan.
+- Mengedit teks asli tanpa menutupnya (reflow) memerlukan parser PDF + font embedding; di luar cakupan versi ini.
+- Ekspor tetap merasterisasi halaman.
+
+### 17.3 DoD v1.4
+
+- [x] APK v1.4.0 ter-build (2,40 MB), `apksigner` + `zipalign` lulus.
+- [x] Tidak ada lagi konstanta batas halaman di editor.
+- [x] Teks tambahan bisa diedit; tool Ganti + latar putih terimplementasi.
+- [ ] Uji sentuh edit teks & PDF >30 halaman di perangkat fisik (belum ada perangkat).
+- [x] Source & APK dipublikasikan (release v1.4.0).

@@ -52,7 +52,6 @@ import id.tipis.app.util.InputDialog;
 public final class PdfEditorActivity extends AppCompatActivity {
 
     public static final String EXTRA_URI = "extra_edit_uri";
-    private static final int MAX_PAGES = 30;
     private static final int DISPLAY_SIDE = 1400;
     private static final int EXPORT_SIDE = 1800;
 
@@ -121,8 +120,13 @@ public final class PdfEditorActivity extends AppCompatActivity {
 
         editView.setListener(new PdfEditView.Listener() {
             @Override
-            public void onTextTap(float x, float y) {
-                showTextDialog(x, y);
+            public void onTextTap(float x, float y, int editingIndex) {
+                showTextDialog(x, y, editingIndex);
+            }
+
+            @Override
+            public void onReplaceTap(float x1, float y1, float x2, float y2) {
+                showReplaceDialog(x1, y1, x2, y2);
             }
 
             @Override
@@ -183,6 +187,9 @@ public final class PdfEditorActivity extends AppCompatActivity {
                 editView.setTool(PdfEditView.TOOL_HIGHLIGHT);
             } else if (id == R.id.chipEditorWhite) {
                 editView.setTool(PdfEditView.TOOL_WHITE);
+            } else if (id == R.id.chipEditorReplace) {
+                editView.setTool(PdfEditView.TOOL_REPLACE);
+                toast(getString(R.string.editor_replace_hint));
             } else if (id == R.id.chipEditorImage) {
                 editView.setTool(PdfEditView.TOOL_IMAGE);
                 pickImage();
@@ -206,16 +213,36 @@ public final class PdfEditorActivity extends AppCompatActivity {
         }
     }
 
-    private void showTextDialog(float x, float y) {
+    private void showTextDialog(float x, float y, int editingIndex) {
+        boolean editing = editingIndex >= 0;
+        String initial = editing ? editView.textAt(editingIndex) : "";
         InputDialog.show(this,
-                getString(R.string.editor_text_title),
+                getString(editing ? R.string.editor_edit_text_title : R.string.editor_text_title),
                 getString(R.string.editor_text_hint),
-                "",
+                initial,
                 getString(R.string.editor_text_helper),
                 InputType.TYPE_CLASS_TEXT,
                 value -> value.trim().isEmpty()
                         ? getString(R.string.editor_text_empty) : null,
-                value -> editView.addText(x, y, value));
+                value -> {
+                    if (editing) {
+                        editView.replaceTextAt(editingIndex, value);
+                    } else {
+                        editView.addText(x, y, value);
+                    }
+                });
+    }
+
+    private void showReplaceDialog(float x1, float y1, float x2, float y2) {
+        InputDialog.show(this,
+                getString(R.string.editor_replace_title),
+                getString(R.string.editor_replace_hint),
+                "",
+                getString(R.string.editor_replace_helper),
+                InputType.TYPE_CLASS_TEXT,
+                value -> value.trim().isEmpty()
+                        ? getString(R.string.editor_text_empty) : null,
+                value -> editView.addReplacement(x1, y1, x2, y2, value));
     }
 
     private void openSource() {
@@ -246,10 +273,10 @@ public final class PdfEditorActivity extends AppCompatActivity {
             return;
         }
 
-        if (pageCount > MAX_PAGES) {
+        if (pageCount <= 0) {
             main.post(() -> {
                 overlay.setVisibility(View.GONE);
-                toast(getString(R.string.editor_page_limit, MAX_PAGES));
+                toast(getString(R.string.editor_open_error));
                 finish();
             });
             return;
@@ -438,18 +465,40 @@ public final class PdfEditorActivity extends AppCompatActivity {
             RectF rect = new RectF(mark.x1 * width, mark.y1 * height,
                     mark.x2 * width, mark.y2 * height);
             switch (mark.type) {
-                case EditMark.TEXT:
-                    paint.setColor(Color.BLACK);
-                    paint.setTextSize(mark.textSize * width);
-                    paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
-                    String[] lines = mark.text == null ? new String[]{""} : mark.text.split("\n", -1);
-                    float lineHeight = paint.getTextSize() * 1.28f;
-                    float baseline = rect.top + paint.getTextSize();
+                case EditMark.TEXT: {
+                    String[] lines = mark.text == null
+                            ? new String[]{""} : mark.text.split("\n", -1);
+                    int longest = 1;
                     for (String line : lines) {
-                        canvas.drawText(line, rect.left, baseline, paint);
+                        longest = Math.max(longest, line.length());
+                    }
+                    float textSize;
+                    if (mark.fitBox) {
+                        textSize = Math.min(
+                                rect.width() / Math.max(1f, longest * 0.58f),
+                                rect.height() / Math.max(1f, lines.length * 1.28f));
+                    } else {
+                        textSize = mark.textSize * width;
+                    }
+                    textSize = Math.max(6f, textSize);
+
+                    paint.setColor(Color.WHITE);
+                    canvas.drawRect(rect, paint);
+                    paint.setColor(Color.BLACK);
+                    paint.setTextSize(textSize);
+                    paint.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+
+                    int save = canvas.save();
+                    canvas.clipRect(rect);
+                    float lineHeight = textSize * 1.28f;
+                    float baseline = rect.top + textSize;
+                    for (String line : lines) {
+                        canvas.drawText(line, rect.left + textSize * 0.15f, baseline, paint);
                         baseline += lineHeight;
                     }
+                    canvas.restoreToCount(save);
                     break;
+                }
                 case EditMark.HIGHLIGHT:
                     paint.setColor(0x66FFEB3B);
                     canvas.drawRect(rect, paint);

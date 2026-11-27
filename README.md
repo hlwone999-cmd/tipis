@@ -6,7 +6,7 @@
   <a href="https://github.com/hlwone999-cmd/tipis/actions/workflows/android.yml"><img alt="Android CI" src="https://github.com/hlwone999-cmd/tipis/actions/workflows/android.yml/badge.svg"></a>
   <a href="https://github.com/hlwone999-cmd/tipis/releases"><img alt="Release" src="https://img.shields.io/github/v/release/hlwone999-cmd/tipis?color=C9F24B&amp;label=release"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-0E1116?logo=android&amp;logoColor=C9F24B">
-  <img alt="APK" src="https://img.shields.io/badge/APK-2.39%20MB-C9F24B?labelColor=0E1116">
+  <img alt="APK" src="https://img.shields.io/badge/APK-2.40%20MB-C9F24B?labelColor=0E1116">
 </p>
 
 # TIPIS
@@ -28,7 +28,7 @@ TIPIS mengubah foto dokumen (KTP, ijazah, struk, tugas) menjadi **satu PDF** den
 | Iklan | Ya | **Tidak ada** |
 | Akun | Sering wajib | **Tidak perlu** |
 | Target ukuran | Perkiraan | **Byte-level, 100/200/500 KB + custom** |
-| Ukuran APK | 30–100 MB | **2,39 MB** |
+| Ukuran APK | 30–100 MB | **2,40 MB** |
 
 **Bukti, bukan klaim:** `AndroidManifest.xml` proyek ini tidak memiliki `android.permission.INTERNET`. Kamu bisa cek sendiri di *Pengaturan → Aplikasi → TIPIS → Izin* — tidak ada izin sistem apa pun.
 
@@ -51,11 +51,13 @@ TIPIS mengubah foto dokumen (KTP, ijazah, struk, tugas) menjadi **satu PDF** den
 - Halaman dirender ulang secara lokal; maksimal 60 halaman per proses.
 - **Pratinjau halaman 1** di layar hasil, dirender langsung dari PDF yang tersimpan.
 
-### Edit PDF (baru di v1.2)
-- Buka PDF dari **Alat PDF** atau tombol **Edit PDF** di layar hasil.
-- **Tambah teks**, **gambar/tanda tangan**, **sorot** (highlight), **tutup teks** (whiteout), **hapus anotasi**, dan **undo**.
+### Edit PDF (baru di v1.2, disempurnakan di v1.4)
+- Buka PDF dari **Alat PDF** atau tombol **Edit PDF** di layar hasil — **tanpa batas jumlah halaman**.
+- **Tambah teks** dan **ubah teks tambahan** (ketuk teksnya).
+- **Ganti teks asli**: seret kotak di atas teks lama → area ditutup putih → tulis teks pengganti.
+- Teks selalu punya **latar putih**, jadi tidak lagi menimpa teks asli secara berantakan.
+- **Gambar/tanda tangan**, **sorot**, **tutup teks**, **hapus anotasi**, dan **undo**.
 - Navigasi halaman; simpan sebagai PDF baru di `Download/Tipis/`.
-- Catatan: anotasi ditempel di atas halaman. Untuk mengganti teks asli, tutup dengan kotak putih lalu tulis teks baru — tanpa perlu convert ke Word.
 
 ### Tampilan (baru di v1.3)
 - **Bottom navigation** Foto / Alat / Riwayat — pindah mode satu ketukan.
@@ -74,9 +76,9 @@ TIPIS mengubah foto dokumen (KTP, ijazah, struk, tugas) menjadi **satu PDF** den
 
 APK release tersedia di halaman [Releases](../../releases).
 
-- Android **10+** (API 29) · **2,39 MB** (2.507.760 byte)
-- APK ditandatangani; verifikasi dengan `apksigner verify --print-certs tipis-1.3.0.apk`
-- SHA-256: `547F9D3208428F5FD2E874A44C0B953B437164D931B451F5705167A6C192977A`
+- Android **10+** (API 29) · **2,40 MB** (2.511.380 byte)
+- APK ditandatangani; verifikasi dengan `apksigner verify --print-certs tipis-1.4.0.apk`
+- SHA-256: `A395D3D29ECC21AAAAA815A6D5116CC935967CE17B71DFFB928C4C86AAF86AD7`
 
 ---
 
@@ -168,9 +170,9 @@ Hasilnya PDF dua halaman yang bisa dibuka di viewer standar. Struktur xref diver
 
 ## Batasan
 
-- **Editor PDF berbasis anotasi (overlay)**, bukan reflow teks seperti Word. Untuk mengganti kata di tengah paragraf, tutup dengan kotak putih lalu tulis ulang.
-- **PDF lama di-rasterisasi** saat dikompres/digabung/diedit: teks tidak lagi bisa dicari atau di-copy. Ini trade-off agar ukuran byte bisa dijamin 100% offline.
-- Maksimal **60 halaman** per proses alat PDF, **30 halaman** di editor, **10 foto** per PDF.
+- **Editor PDF berbasis anotasi (overlay)**, bukan reflow teks seperti Word. "Ganti" menutup teks lama dengan kotak putih lalu menulis teks baru; isi teks di baliknya tidak diubah.
+- **PDF lama di-rasterisasi** saat dikompres/digabung/diedit: teks tidak lagi bisa dicari atau di-copy.
+- Alat PDF maksimal **60 halaman** per proses, **10 foto** per PDF. Editor tidak membatasi jumlah halaman, tetapi PDF sangat besar akan lebih lama diproses.
 - Belum ada OCR, password protect, watermark, nomor halaman, anotasi komentar, tabel, atau ekspor DOCX.
 - Belum diuji pada perangkat fisik saat rilis ini dibuat; lihat [docs/TESTING.md](docs/TESTING.md).
 - Fokus Android; belum ada versi iOS.

@@ -163,6 +163,15 @@
                         android:textSize="13sp" />
 
                     <com.google.android.material.chip.Chip
+                        android:id="@+id/chipEditorReplace"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="@string/editor_replace"
+                        android:textSize="13sp" />
+
+                    <com.google.android.material.chip.Chip
                         android:id="@+id/chipEditorImage"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
