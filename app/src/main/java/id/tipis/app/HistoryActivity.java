@@ -1,0 +1,97 @@
+package id.tipis.app;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import id.tipis.app.data.PdfStore;
+import id.tipis.app.ui.HistoryAdapter;
+import id.tipis.app.util.PdfIntents;
+
+/** Riwayat PDF di Download/Tipis. */
+public final class HistoryActivity extends AppCompatActivity implements HistoryAdapter.Listener {
+
+    private final List<PdfStore.PdfFile> files = new ArrayList<>();
+    private HistoryAdapter adapter;
+    private TextView tvCount;
+    private View emptyState;
+
+    @Override
+    protected void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_history);
+
+        tvCount = findViewById(R.id.tvCount);
+        emptyState = findViewById(R.id.emptyState);
+
+        RecyclerView recyclerView = findViewById(R.id.rvHistory);
+        adapter = new HistoryAdapter(files, this);
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        recyclerView.setAdapter(adapter);
+
+        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        reload();
+    }
+
+    private void reload() {
+        files.clear();
+        files.addAll(PdfStore.list(this));
+        adapter.notifyDataSetChanged();
+
+        boolean empty = files.isEmpty();
+        emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (empty) {
+            tvCount.setText(R.string.history_hint);
+        } else {
+            tvCount.setText(getString(R.string.history_count, files.size())
+                    + " · " + getString(R.string.history_hint));
+        }
+    }
+
+    @Override
+    public void onOpen(PdfStore.PdfFile file) {
+        if (!PdfIntents.open(this, file.uri)) {
+            Toast.makeText(this, R.string.toast_no_viewer, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    public void onShare(PdfStore.PdfFile file) {
+        if (!PdfIntents.share(this, file.uri)) {
+            Toast.makeText(this, R.string.toast_share_failed, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override
+    public void onDelete(PdfStore.PdfFile file) {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.delete_title)
+                .setMessage(getString(R.string.delete_message, file.name))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.delete_yes, (dialog, which) -> {
+                    if (PdfStore.delete(this, file.uri)) {
+                        Toast.makeText(this, R.string.toast_deleted, Toast.LENGTH_SHORT).show();
+                        reload();
+                    } else {
+                        Toast.makeText(this, R.string.toast_generic_fail, Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .show();
+    }
+}

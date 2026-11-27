@@ -1,0 +1,315 @@
+# PRD — TIPIS
+
+**Foto jadi PDF tipis, tanpa internet.**
+
+| Field | Value |
+|---|---|
+| Nama produk | TIPIS |
+| Package | `id.tipis.app` |
+| Versi dokumen | 1.0 (MVP) |
+| Tanggal | 27 November 2026 |
+| Platform | Android 10+ (API 29), target SDK 34 |
+| Model distribusi | APK mandiri via GitHub Releases (tanpa server, tanpa VPS) |
+| Status | Siap dibangun |
+
+---
+
+## 1. Ringkasan Eksekutif
+
+TIPIS adalah aplikasi Android ringan yang mengubah **foto dokumen menjadi satu file PDF** dengan **ukuran yang bisa ditentukan persis** (100 KB, 200 KB, 500 KB, 1 MB, atau tanpa batas). Seluruh proses — membaca foto, memutar sesuai EXIF, mengompres, menyusun PDF, menyimpan — terjadi **di dalam HP**. Aplikasi **tidak memiliki izin INTERNET sama sekali**, sehingga secara teknis mustahil mengunggah dokumen pengguna ke mana pun.
+
+Nilai jual utama bukan " aplikasi PDF ke-1000", melainkan kombinasi tiga hal yang jarang ada bersamaan:
+
+1. **Target ukuran byte yang benar-benar dipatuhi** (bukan perkiraan "kualitas rendah").
+2. **Nol izin, nol iklan, nol akun, nol server** — dapat diverifikasi pengguna lewat halaman izin Android.
+3. **Alur 3 langkah** yang selesai di bawah 30 detik untuk 1–5 foto.
+
+---
+
+## 2. Latar Belakang & Riset Pasar
+
+### 2.1 Momen pasar (why now)
+
+- Pendaftaran **CPNS 2026 dibuka 27 November 2026** dengan **154.052 formasi** (BKN). Portal SSCASN memberlakukan batas ukuran unggah berkas (umumnya PDF ≤ 200–500 KB). Lonjakan pencarian "kompres PDF 200 KB" mengikuti pola tahunan ini.
+- Pencarian Play Store untuk "compress pdf offline" menampilkan **20+ aplikasi**; permintaan nyata, tetapi hampir semuanya:
+  - menampilkan iklan (mis. *PDF Compressor — 100KB & 200KB* oleh Pravolt Labs, berlabel "Berisi iklan", baru **100+ unduhan**),
+  - mencantumkan pengumpulan **Aktivitas aplikasi, info performa, dan ID perangkat** pada Data Safety,
+  - meminta izin berlebihan dan/atau akun.
+- Artinya: **permintaan tinggi, kepercayaan rendah**. Pemain besar (iLovePDF, CamScanner) kuat, tetapi berat, berlangganan, dan berbasis cloud.
+
+### 2.2 Masalah pengguna (jobs to be done)
+
+> "Saya harus mengunggah KTP/ijazah/skripsi sebagai PDF di portal yang menolak file di atas 200 KB. Saya sedang di warnet/kuota pas-pasan/tidak yakin data saya aman. Saya butuh selesai dalam 2 menit, sekarang."
+
+Rasa sakit berlapis:
+
+| Lapisan | Keluhan nyata |
+|---|---|
+| Teknis | File hasil scan HP 2–5 MB; portal menolak; kompresor online menurunkan kualitas teks sampai tidak terbaca |
+| Kepercayaan | Dokumen KTP/ijazah diunggah ke server asing; tidak tahu disimpan berapa lama |
+| Ekonomi | Kuota internet, langganan, iklan yang menutupi tombol |
+| Waktu | Alur 6–8 langkah, harus daftar akun, watermark |
+
+### 2.3 Persona utama
+
+1. **Pelamar CPNS/kerja** (18–35 th) — butuh PDF < 200 KB hari ini, sering di HP kelas menengah.
+2. **Mahasiswa** — mengumpulkan tugas/laporan sebagai PDF, kuota terbatas.
+3. **UMKM & freelancer** — mengirim invoice/KTP/ NPWP ke klien lewat WhatsApp.
+4. **Orang tua/wali** — mengurus berkas sekolah anak, tidak paham tools online.
+
+### 2.4 Kompetitor & celah
+
+| Kompetitor | Kekuatan | Celah yang diambil TIPIS |
+|---|---|---|
+| iLovePDF | Brand, fitur lengkap | Berat, butuh internet, akun, batas gratis |
+| CamScanner | OCR, scanning bagus | Watermark/iklan, cloud, izin banyak |
+| PDF Compressor (Pravolt dkk.) | Keyword tepat | Iklan, data tracking, unduhan kecil, UI generik |
+| "Kompres PDF online" (web) | Tanpa instalasi | Harus upload dokumen sensitif, iklan, kuota |
+
+**Posisi TIPIS:** "PDF tipis, di HP kamu, bukan di server orang."
+
+---
+
+## 3. Tujuan & Metrik
+
+### 3.1 Tujuan produk
+
+- Menyelesaikan pekerjaan "foto → PDF ≤ target" dalam **≤ 3 langkah** dan **≤ 30 detik** untuk 1 halaman.
+- Membuktikan janji privasi secara **teknis** (tanpa permission INTERNET), bukan sekadar copywriting.
+
+### 3.2 Metrik keberhasilan (pasca-rilis)
+
+| Metrik | Target 30 hari |
+|---|---|
+| Activation (pilih foto → PDF jadi) | ≥ 70% |
+| Median waktu sampai PDF jadi | ≤ 20 detik (3 halaman) |
+| Share rate (bagikan hasil) | ≥ 25% |
+| Retensi D7 | ≥ 15% |
+| Crash-free sessions | ≥ 99,5% |
+| Rasio APK terunduh → aktif | ≥ 60% |
+
+### 3.3 Metrik viral (leading indicators)
+
+- Jumlah share sheet yang dibuka per pengguna.
+- Konten UGC (TikTok/Reels) yang memakai hook "PDF 200 KB tanpa internet".
+- K-factor organik dari tautan GitHub Release + kata kunci "CPNS".
+
+---
+
+## 4. Lingkup MVP
+
+### 4.1 Must have
+
+| ID | Fitur |
+|---|---|
+| F-01 | Pilih beberapa foto dari galeri (Photo Picker / dokumen) |
+| F-02 | Ambil foto langsung dari kamera (tanpa izin CAMERA) |
+| F-03 | Daftar foto: thumbnail, ukuran asli, urutan, hapus, geser naik/turun |
+| F-04 | Target ukuran: **100 KB, 200 KB, 500 KB, 1 MB, Tanpa batas** |
+| F-05 | Ukuran halaman: **A4** atau **seukuran foto** |
+| F-06 | Kompresi adaptif per halaman (binary search kualitas JPEG + downscale) |
+| F-07 | Susun PDF multi-halaman dengan JPEG asli (tanpa re-encode) |
+| F-08 | Simpan otomatis ke `Download/Tipis/` (MediaStore, tanpa izin) |
+| F-09 | Layar hasil: ukuran final, jumlah halaman, buka, bagikan |
+| F-10 | Riwayat PDF yang dibuat (buka, bagikan, hapus) |
+| F-11 | Layar/dialog "Privasi": jelaskan nol izin & nol internet |
+| F-12 | Progress nyata per halaman + penanganan error yang manusiawi |
+
+### 4.2 Should have (v1.1)
+
+- Nama file kustom.
+- Mode hitam-putih (hemat ukuran untuk dokumen teks).
+- Deteksi tepi dokumen sederhana (crop manual 4 titik).
+- Widget "PDF terakhir".
+
+### 4.3 Won't have (MVP)
+
+- OCR / teks yang bisa dicari.
+- Gabung/pisah PDF yang sudah ada (butuh parser PDF; menambah risiko & ukuran).
+- Cloud sync, akun, login.
+- Watermark, langganan, iklan.
+- iOS.
+
+---
+
+## 5. Alur Pengguna
+
+```
+Buka app
+  └─ (kosong) "Tambah foto" ──► Galeri / Kamera
+        └─ daftar foto (urut, hapus, geser)
+              └─ pilih target 200 KB (default)
+                    └─ "Buat PDF"
+                          ├─ progress halaman 1..N
+                          └─ Hasil: "PDF 187 KB · 3 halaman"
+                                ├─ Bagikan (WhatsApp, email, dll.)
+                                ├─ Buka
+                                └─ Riwayat
+```
+
+**Prinsip UX:** satu layar utama, tanpa onboarding, tanpa login, tanpa pop-up izin. Tombol utama selalu terlihat (sticky bottom bar).
+
+---
+
+## 6. Persyaratan Fungsional
+
+### FR-01 — Menambah foto
+- **Given** pengguna menekan "Tambah foto", **when** memilih 1–10 gambar, **then** gambar muncul di daftar dengan nomor halaman berurutan.
+- Batas: maksimal 10 foto per PDF (cegah OOM di HP 2 GB); pesan jelas bila melebihi.
+- Format: JPEG/PNG/WebP/HEIC (sesuai dukungan decoder sistem). Gambar > 25 MP diperkecil saat decode (`inSampleSize`) — tidak pernah memuat bitmap penuh ke RAM.
+
+### FR-02 — Kamera
+- Memakai `ACTION_IMAGE_CAPTURE` + FileProvider ke cache.
+- **Tidak** mendeklarasikan izin CAMERA; aplikasi kamera sistem menangani izinnya.
+- Hasil langsung masuk daftar.
+
+### FR-03 — Urutan & hapus
+- Tombol ↑/↓ menukar posisi; nomor halaman diperbarui.
+- Hapus langsung dengan tombol (tanpa dialog) karena foto mudah ditambahkan lagi.
+- Empty state muncul kembali bila daftar kosong.
+
+### FR-04 — Target ukuran
+- Pilihan tunggal, default **200 KB**.
+- Target adalah **ukuran file PDF final**, bukan per gambar.
+- Label bantuan: "Target = ukuran total PDF. Tipis akan menurunkan kualitas otomatis agar muat."
+
+### FR-05 — Kompresi adaptif
+- Anggaran per halaman = `(target - overheadStruktur) / jumlahHalaman`, overhead ≈ 3 KB/halaman.
+- Untuk setiap halaman: decode → koreksi rotasi EXIF → batasi sisi terpanjang 2000 px → binary search kualitas JPEG 30–90 → jika kualitas 30 masih melebihi anggaran, perkecil dimensi 18% dan ulangi (maks. 4 kali, minimum sisi 700 px).
+- Mode "Tanpa batas": kualitas 85, sisi terpanjang 2600 px.
+- **Jaminan:** setelah PDF selesai, bila ukuran > target, ulangi sekali dengan anggaran 88%; bila masih > target, tampilkan ukuran sebenarnya (transparan) dan beri saran target lebih besar.
+- Kualitas minimum yang dapat diterima: teks A4 masih terbaca pada 150 dpi.
+
+### FR-06 — Penyusunan PDF
+- Penulis PDF minimal (pure Java) dengan stream **DCTDecode** — byte JPEG yang sudah dikompres dimasukkan apa adanya, sehingga ukuran final dapat diprediksi dan kualitas tidak turun dua kali.
+- Halaman A4: 595 × 842 pt, margin 24 pt, gambar di tengah, rasio dipertahankan, latar putih.
+- Mode "Seukuran foto": MediaBox mengikuti rasio gambar (sisi terpanjang 842 pt).
+- Metadata: `/Title`, `/Producer (TIPIS)`, `/CreationDate`.
+- Output valid: header, xref table, trailer benar (diuji dengan parser PDF).
+
+### FR-07 — Penyimpanan
+- Simpan ke `Downloads/Tipis/tipis-YYYYMMDD-HHmm.pdf` via MediaStore (API 29+), **tanpa izin penyimpanan**.
+- Nama bentrok ditangani MediaStore (suffix `(1)`).
+- Tidak ada file sementara yang tertinggal (cache kamera dibersihkan).
+
+### FR-08 — Layar hasil
+- Menampilkan: nama file, ukuran final (format id-ID), jumlah halaman, target tercapai/tidak.
+- Aksi: **Bagikan** (`ACTION_SEND`, `application/pdf`), **Buka** (`ACTION_VIEW`), **Selesai**.
+- Jika tidak ada aplikasi pembuka PDF, tampilkan toast, bukan crash.
+
+### FR-09 — Riwayat
+- Query MediaStore untuk `RELATIVE_PATH LIKE 'Download/Tipis/%'`.
+- Item: nama, ukuran, tanggal, aksi buka/bagikan/hapus.
+- Hapus memakai `ContentResolver.delete` untuk file milik app.
+
+### FR-10 — Privasi
+- Manifest **tidak** memuat `android.permission.INTERNET`.
+- Tidak ada SDK analytics/ads.
+- Dialog privasi memuat kalimat: "Aplikasi ini tidak punya izin internet. Dokumenmu tidak bisa keluar dari HP ini."
+
+### FR-11 — Error handling
+- File hilang/tidak bisa dibaca → tandai halaman gagal, lanjutkan halaman lain, tampilkan ringkasan.
+- Ruang penyimpanan habis → pesan actionable.
+- Proses dibatalkan (app ke background lama) → state dipertahankan selama proses berjalan di executor; UI kembali ke keadaan semula bila gagal.
+
+---
+
+## 7. Persyaratan Non-Fungsional
+
+| Aspek | Target |
+|---|---|
+| Ukuran APK | ≤ 5 MB (tercapai: 2,25 MB) |
+| Waktu buka app | ≤ 1,5 detik (cold start, HP 2 GB RAM) |
+| Memori puncak | ≤ 180 MB saat memproses 10 halaman 12 MP |
+| Offline | 100% fitur inti tanpa jaringan; tidak ada permission INTERNET |
+| Izin | 0 runtime permission |
+| Aksesibilitas | contentDescription pada semua ikon, target sentuh ≥ 48dp, kontras AA |
+| Bahasa | Indonesia (utama), istilah teknis diminimalkan |
+| Kompatibilitas | Android 10–15, layar 360dp–600dp |
+| Keamanan | Tidak menulis log berisi nama file/isi dokumen |
+
+---
+
+## 8. Arsitektur Teknis (tanpa server)
+
+```
+UI (Activity + XML, Material Components)
+   │
+   ├── MainActivity ──► PhotoAdapter (RecyclerView)
+   ├── ResultActivity
+   └── HistoryActivity
+   │
+Domain
+   ├── CompressionEngine (ExecutorService, progress callback)
+   ├── ImageProcessor (decode, EXIF rotate, downscale)
+   └── PdfBuilder (pure Java, JPEG/DCTDecode, xref)
+   │
+Platform
+   ├── ContentResolver (baca foto)
+   ├── MediaStore.Downloads (simpan & riwayat)
+   └── FileProvider (kamera & share)
+```
+
+**Keputusan penting**
+
+1. **Tanpa library PDF pihak ketiga.** `android.graphics.pdf.PdfDocument` akan meng-encode ulang bitmap (ukuran tidak terkendali). Penulis PDF sendiri + DCTDecode memberi kontrol byte-level.
+2. **Tanpa Room/DataStore.** Riwayat = MediaStore; preferensi target disimpan di `SharedPreferences`.
+3. **Tanpa DI/framework.** Satu modul, Java, dependensi minimal (AppCompat, Material, RecyclerView, ExifInterface).
+4. **Tanpa server/VPS.** Distribusi APK via GitHub Releases. Tidak ada backend, tidak ada akun.
+
+---
+
+## 9. Desain & Brand
+
+- **Nama:** TIPIS — "tipis" = kecil/ringan, mudah diingat, bahasa sehari-hari.
+- **Logo:** lembar kertas terlipat dengan panah ke bawah, di atas kotak lime.
+- **Warna:** Ink `#0E1116`, Paper `#F7F5EF`, Lime `#C9F24B`, Muted `#6B7280`, Danger `#E5484D`.
+- **Tipografi:** sans-serif tebal untuk judul, ukuran besar; teks bantuan 13–14 sp.
+- **Nada bicara:** jujur, ringkas, sedikit percaya diri. Contoh: "Tanpa upload. Tanpa iklan. Tanpa akun." Bukan "revolusioner".
+- **Prinsip visual:** kartu besar, sudut 24dp, ruang lega, satu aksen warna, tanpa gradien ramai.
+
+---
+
+## 10. Rencana Rilis
+
+1. Build APK release (signed, minify off untuk stabilitas MVP).
+2. Publikasi source + PRD + APK di GitHub Releases (`v1.0.0`).
+3. Konten peluncuran (organic):
+   - Hook 1: "CPNS dibuka hari ini. Portal minta PDF di bawah 200 KB? Ini app-nya, tanpa internet."
+   - Hook 2: "Cek izin app ini: nggak ada izin internet. Dokumenmu nggak bisa keluar HP."
+   - Demo 20 detik: 5 foto → pilih 200 KB → PDF 187 KB → share WhatsApp.
+4. Kanal: TikTok/Reels, grup Telegram CPNS, komunitas kampus, Threads/X.
+5. Tidak ada iklan berbayar di MVP; fokus pada bukti sosial & kata kunci.
+
+---
+
+## 11. Risiko & Mitigasi
+
+| Risiko | Dampak | Mitigasi |
+|---|---|---|
+| Target ukuran tidak tercapai pada foto sangat detail | Pengguna kecewa | Downscale bertahap + tampilkan ukuran sebenarnya & saran target |
+| OOM di HP 2 GB | Crash | Decode bertahap, satu halaman sekaligus, batas 10 foto |
+| PDF tidak terbuka di beberapa viewer | Kepercayaan hilang | Uji xref/stream dengan parser independen; struktur PDF 1.4 konservatif |
+| Foto HEIC tidak terbaca di perangkat lama | Gagal | Tangkap error per halaman, beri pesan; fallback minta JPEG |
+| Nama "Tipis" sudah dipakai | Branding | Cek sebelum publikasi Play; package unik `id.tipis.app` |
+| Klaim "offline" diragukan | Konversi turun | Bukti teknis: manifest tanpa INTERNET, bisa dicek di pengaturan Android |
+
+---
+
+## 12. Roadmap
+
+- **v1.0** — MVP di dokumen ini.
+- **v1.1** — Mode hitam-putih, crop manual, nama file kustom, widget.
+- **v1.2** — Gabung/pisah PDF (parser sendiri, tetap offline), kompres PDF yang sudah ada.
+- **v2.0** — OCR offline (ML Kit bundled) → PDF teks yang bisa dicari.
+
+---
+
+## 13. Definisi Selesai (DoD)
+
+- [x] APK release ter-build (2,25 MB), lolos `apksigner` dan `zipalign`.
+- [x] Manifest tanpa `INTERNET` dan tanpa runtime permission.
+- [x] Penulis PDF menghasilkan file valid (pypdf strict, 2 halaman A4).
+- [ ] Target 200 KB diuji pada perangkat fisik (belum ada perangkat saat build).
+- [x] Riwayat, buka, bagikan, hapus terimplementasi (uji perangkat tertunda).
+- [ ] Source, PRD, dan APK dipublikasikan di GitHub.

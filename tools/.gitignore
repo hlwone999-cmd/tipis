@@ -1,0 +1,5 @@
+# Folder kerja (dibuat ulang saat build)
+build/
+out/
+*.pdf
+!docs/**/*.pdf

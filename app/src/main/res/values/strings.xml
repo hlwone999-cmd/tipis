@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TIPIS</string>
+    <string name="logo">TIPIS</string>
+
+    <string name="hero_title">Foto → PDF,\ntipis tanpa internet.</string>
+    <string name="hero_sub">Pilih target 100 KB atau 200 KB. Tipis mengompres otomatis, lalu menyimpan PDF ke HP-mu. Tanpa upload, tanpa akun.</string>
+    <string name="badge_offline" formatted="false">100% offline</string>
+    <string name="badge_permission">0 izin</string>
+    <string name="badge_ads">Tanpa iklan</string>
+
+    <string name="section_photos">FOTO KAMU</string>
+    <string name="empty_title">Belum ada foto</string>
+    <string name="empty_sub">Tambahkan foto KTP, ijazah, struk, atau dokumen apa pun. Maksimal 10 foto per PDF.</string>
+    <string name="btn_add">Tambah foto</string>
+    <string name="btn_camera">Kamera</string>
+    <string name="note_limit">Maksimal 10 foto per PDF · atur urutan dengan panah</string>
+
+    <string name="section_target">UKURAN TARGET PDF</string>
+    <string name="target_100">100 KB</string>
+    <string name="target_200">200 KB</string>
+    <string name="target_500">500 KB</string>
+    <string name="target_1mb">1 MB</string>
+    <string name="target_free">Bebas</string>
+    <string name="target_help">Target = ukuran total PDF final. Tipis menurunkan kualitas otomatis agar muat.</string>
+
+    <string name="section_page">UKURAN HALAMAN</string>
+    <string name="page_a4">A4</string>
+    <string name="page_photo">Seukuran foto</string>
+
+    <string name="privacy_title">Tanpa internet. Tanpa upload.</string>
+    <string name="privacy_body">Aplikasi ini tidak punya izin internet, jadi dokumenmu secara teknis tidak bisa keluar dari HP.</string>
+
+    <string name="summary_zero">Belum ada foto</string>
+    <string name="summary_pages">%1$d halaman · target %2$s</string>
+    <string name="btn_create">Buat PDF</string>
+
+    <string name="progress_title">Menyiapkan PDF…</string>
+    <string name="progress_sub">Memproses halaman %1$d dari %2$d</string>
+
+    <string name="result_title">PDF siap!</string>
+    <string name="result_meta">%1$d halaman · %2$s</string>
+    <string name="result_target_met">Target %1$s tercapai</string>
+    <string name="result_target_miss">Ukuran %1$s, target %2$s</string>
+    <string name="result_location_label">Lokasi</string>
+    <string name="result_location_value">Download/Tipis</string>
+    <string name="result_type_label">Tipe</string>
+    <string name="result_type_value" formatted="false">PDF · 100% offline</string>
+    <string name="result_size_label">Ukuran</string>
+    <string name="btn_share">Bagikan</string>
+    <string name="btn_open">Buka</string>
+    <string name="btn_history">Riwayat</string>
+    <string name="btn_done">Selesai</string>
+
+    <string name="history_title">Riwayat PDF</string>
+    <string name="history_empty">Belum ada PDF. PDF yang kamu buat akan muncul di sini.</string>
+    <string name="history_count">%1$d file</string>
+    <string name="history_hint">Tersimpan di Download/Tipis</string>
+
+    <string name="delete_title">Hapus PDF?</string>
+    <string name="delete_message">File \"%1$s\" akan dihapus dari Download/Tipis.</string>
+    <string name="delete_yes">Hapus</string>
+    <string name="cancel">Batal</string>
+
+    <string name="toast_max">Maksimal 10 foto per PDF</string>
+    <string name="toast_no_camera">Aplikasi kamera tidak ditemukan</string>
+    <string name="toast_no_viewer">Tidak ada aplikasi untuk membuka PDF</string>
+    <string name="toast_deleted">PDF dihapus</string>
+    <string name="toast_share_failed">Tidak bisa membagikan file</string>
+    <string name="toast_error">Gagal membuat PDF: %1$s</string>
+    <string name="toast_pick_failed">Tidak bisa membuka galeri</string>
+
+    <string name="error_empty">Pilih minimal satu foto dulu.</string>
+    <string name="error_read">Foto tidak bisa dibaca. Coba pilih ulang.</string>
+    <string name="error_storage">Penyimpanan penuh atau file tidak bisa ditulis.</string>
+    <string name="error_generic">Terjadi kesalahan. Coba lagi.</string>
+
+    <string name="about_title">Privasi itu fitur</string>
+    <string name="about_message">TIPIS memproses semua foto dan PDF di dalam HP-mu.\n\n• Tanpa izin internet — dokumen tidak bisa diunggah.\n• Tanpa iklan dan tanpa pelacak.\n• Tanpa akun dan tanpa langganan.\n\nCek sendiri: Pengaturan → Aplikasi → TIPIS → Izin.</string>
+    <string name="about_ok">Mengerti</string>
+
+    <string name="file_unknown">Foto</string>
+    <string name="photo_camera_label">Foto kamera</string>
+    <string name="toast_generic_fail">Gagal</string>
+    <string name="btn_retry">Coba lagi</string>
+    <string name="share_chooser">Bagikan PDF</string>
+    <string name="cd_logo">Logo TIPIS</string>
+    <string name="cd_history">Riwayat PDF</string>
+    <string name="cd_info">Tentang privasi</string>
+    <string name="cd_add">Tambah foto</string>
+    <string name="cd_camera">Ambil foto dengan kamera</string>
+    <string name="cd_up">Naikkan urutan</string>
+    <string name="cd_down">Turunkan urutan</string>
+    <string name="cd_delete">Hapus foto</string>
+    <string name="cd_share">Bagikan PDF</string>
+    <string name="cd_open">Buka PDF</string>
+    <string name="cd_back">Kembali</string>
+    <string name="cd_check">Berhasil</string>
+    <string name="cd_thumb">Pratinjau foto</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ink">#0E1116</color>
+    <color name="ink_soft">#2A2F38</color>
+    <color name="paper">#F7F5EF</color>
+    <color name="paper_deep">#EFEBE0</color>
+    <color name="card">#FFFFFF</color>
+    <color name="lime">#C9F24B</color>
+    <color name="lime_soft">#EEFBCB</color>
+    <color name="muted">#6B7280</color>
+    <color name="line">#E3DFD2</color>
+    <color name="white">#FFFFFF</color>
+    <color name="danger">#D93036</color>
+    <color name="warn_bg">#FFF1D6</color>
+    <color name="warn_text">#8A5A00</color>
+</resources>
