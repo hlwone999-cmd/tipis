@@ -312,4 +312,4 @@ Platform
 - [x] Penulis PDF menghasilkan file valid (pypdf strict, 2 halaman A4).
 - [ ] Target 200 KB diuji pada perangkat fisik (belum ada perangkat saat build).
 - [x] Riwayat, buka, bagikan, hapus terimplementasi (uji perangkat tertunda).
-- [ ] Source, PRD, dan APK dipublikasikan di GitHub.
+- [x] Source, PRD, dan APK dipublikasikan di GitHub (release v1.0.0).
