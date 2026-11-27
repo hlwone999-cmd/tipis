@@ -402,3 +402,45 @@ Editor overlay memenuhi keempatnya, 100% offline, tanpa mengubah tata letak asli
 - [x] Teks/gambar/sorot/tutup/undo tersimpan ke PDF baru.
 - [ ] Uji sentuh & ekspor editor di perangkat fisik (belum ada perangkat).
 - [x] Source, PRD, dan APK dipublikasikan (release v1.2.0).
+
+---
+
+## 16. Pembaruan v1.3 — UI/UX & navigasi
+
+Masalah: semua fitur bertumpuk di satu halaman panjang, pindah ke Alat PDF lewat ikon kecil, dan setiap foto menampilkan empat tombol aksi.
+
+### 16.1 Information architecture
+
+```
+Bottom navigation
+├── Foto     : alur utama foto → PDF
+├── Alat     : kompres / gabung / pisah / edit
+└── Riwayat  : PDF tersimpan
+```
+
+### 16.2 Perubahan
+
+- **Bottom nav** di ketiga layar utama; perpindahan tanpa menumpuk activity (`CLEAR_TOP`).
+- **Foto**:
+  - Filmstrip horizontal: kartu "Tambah" + thumbnail bernomor.
+  - Ketuk foto → dialog aksi (Putar 90°, Geser kiri/kanan, Hapus) — menghilangkan 4 ikon per baris.
+  - **Pengaturan dilipat** (ukuran halaman, margin, filter, nama file) dengan ringkasan selalu terlihat.
+  - CTA ringkas: ringkasan + tombol Buat PDF dalam satu baris.
+- **Alat PDF**: grid 2×2 dengan ikon, target & filter di bawah; tanpa tombol back (tab).
+- **Riwayat**: thumbnail halaman 1, menu overflow (bagikan / ganti nama / hapus) menggantikan tiga ikon.
+- **Konsistensi**: header, kartu radius 20 dp, jarak 20 dp, pill status, overlay progres yang sama.
+
+### 16.3 Prinsip
+
+1. Satu layar = satu pekerjaan utama.
+2. Aksi sekunder disembunyikan sampai dibutuhkan.
+3. Status penting (target, jumlah halaman, ringkasan opsi) selalu terlihat.
+4. Tidak ada izin atau jaringan baru; perubahan murni UI.
+
+### 16.4 DoD v1.3
+
+- [x] APK v1.3.0 ter-build (2,39 MB), `apksigner` + `zipalign` lulus.
+- [x] Bottom nav berfungsi di Foto/Alat/Riwayat.
+- [x] Filmstrip, aksi foto, pengaturan dilipat, grid alat, thumbnail riwayat terimplementasi.
+- [ ] Uji sentuh & perpindahan tab di perangkat fisik (belum ada perangkat).
+- [x] Source & APK dipublikasikan (release v1.3.0).

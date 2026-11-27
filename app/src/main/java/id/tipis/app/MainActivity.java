@@ -13,6 +13,7 @@ import android.provider.OpenableColumns;
 import android.text.InputType;
 import android.util.Log;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -33,6 +34,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
@@ -84,6 +86,9 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
     private MaterialButton btnCreate;
     private Chip chipCustom;
     private boolean syncingChips;
+    private View settingsContent;
+    private ImageView imgSettingsChevron;
+    private TextView tvSettingsSummary;
 
     private PhotoAdapter adapter;
 
@@ -120,6 +125,7 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
             restoreCameraState(savedInstanceState);
         }
         updateUi();
+        Nav.setup(this, R.id.navPhoto);
     }
 
     private void bindViews() {
@@ -134,11 +140,15 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
 
         findViewById(R.id.btnAdd).setOnClickListener(v -> openGallery());
         findViewById(R.id.btnCamera).setOnClickListener(v -> takePhoto());
-        findViewById(R.id.btnHistory).setOnClickListener(v -> openHistory());
         findViewById(R.id.btnInfo).setOnClickListener(v -> showPrivacyDialog());
-        findViewById(R.id.btnTools).setOnClickListener(v -> openTools());
-        findViewById(R.id.cardPdfTools).setOnClickListener(v -> openTools());
         findViewById(R.id.btnFileName).setOnClickListener(v -> showFileNameDialog());
+        emptyState.setOnClickListener(v -> openGallery());
+
+        settingsContent = findViewById(R.id.settingsContent);
+        imgSettingsChevron = findViewById(R.id.imgSettingsChevron);
+        tvSettingsSummary = findViewById(R.id.tvSettingsSummary);
+        findViewById(R.id.settingsHeader).setOnClickListener(v -> toggleSettings());
+
         btnCreate.setOnClickListener(v -> createPdf());
     }
 
@@ -274,6 +284,7 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
                 pageMode = PdfBuilder.PageMode.A4;
             }
             prefs.edit().putString(KEY_PAGE_MODE, pageMode.name()).apply();
+            updateSettingsSummary();
         });
 
         checkMarginChip();
@@ -285,6 +296,7 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
             int id = checkedIds.get(0);
             marginPt = id == R.id.chipMarginNone ? 0f : id == R.id.chipMarginSmall ? 12f : 24f;
             prefs.edit().putFloat(KEY_MARGIN, marginPt).apply();
+            updateSettingsSummary();
         });
 
         checkFilterChip();
@@ -304,6 +316,7 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
                 filterMode = ImageFilters.Mode.COLOR;
             }
             prefs.edit().putString(KEY_FILTER, filterMode.name()).apply();
+            updateSettingsSummary();
         });
     }
 
@@ -456,7 +469,7 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
 
     private void setupList() {
         adapter = new PhotoAdapter(photos, this);
-        rvPhotos.setLayoutManager(new LinearLayoutManager(this));
+        rvPhotos.setLayoutManager(new LinearLayoutManager(this, RecyclerView.HORIZONTAL, false));
         rvPhotos.setAdapter(adapter);
         rvPhotos.setHasFixedSize(false);
     }
@@ -605,6 +618,7 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
         }
         tvFileName.setText(customFileName == null
                 ? getString(R.string.filename_auto) : customFileName + ".pdf");
+        updateSettingsSummary();
         if (adapter != null) {
             adapter.notifyDataSetChanged();
         }
@@ -681,8 +695,52 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
         startActivity(new Intent(this, HistoryActivity.class));
     }
 
-    private void openTools() {
-        startActivity(new Intent(this, PdfToolsActivity.class));
+    private void updateSettingsSummary() {
+        String page;
+        switch (pageMode) {
+            case AUTO:
+                page = getString(R.string.page_auto);
+                break;
+            case F4:
+                page = getString(R.string.page_f4);
+                break;
+            case LETTER:
+                page = getString(R.string.page_letter);
+                break;
+            case LEGAL:
+                page = getString(R.string.page_legal);
+                break;
+            default:
+                page = getString(R.string.page_a4);
+                break;
+        }
+        String margin = marginPt <= 0f ? getString(R.string.margin_none)
+                : marginPt < 20f ? getString(R.string.margin_small)
+                : getString(R.string.margin_normal);
+        String filter;
+        switch (filterMode) {
+            case GRAY:
+                filter = getString(R.string.filter_gray);
+                break;
+            case BW:
+                filter = getString(R.string.filter_bw);
+                break;
+            case ENHANCE:
+                filter = getString(R.string.filter_enhance);
+                break;
+            default:
+                filter = getString(R.string.filter_color);
+                break;
+        }
+        if (tvSettingsSummary != null) {
+            tvSettingsSummary.setText(getString(R.string.settings_summary, page, margin, filter));
+        }
+    }
+
+    private void toggleSettings() {
+        boolean expand = settingsContent.getVisibility() != View.VISIBLE;
+        settingsContent.setVisibility(expand ? View.VISIBLE : View.GONE);
+        imgSettingsChevron.animate().rotation(expand ? 180f : 0f).setDuration(160).start();
     }
 
     private void toast(String message) {
@@ -690,32 +748,41 @@ public final class MainActivity extends AppCompatActivity implements PhotoAdapte
     }
 
     @Override
-    public void onMove(int from, int to) {
-        if (from < 0 || to < 0 || from >= photos.size() || to >= photos.size()) {
-            return;
-        }
-        PhotoItem item = photos.remove(from);
-        photos.add(to, item);
-        updateUi();
+    public void onAdd() {
+        openGallery();
     }
 
     @Override
-    public void onRemove(int position) {
-        if (position < 0 || position >= photos.size()) {
+    public void onPhotoTap(int index) {
+        if (index < 0 || index >= photos.size()) {
             return;
         }
-        photos.remove(position);
-        updateUi();
-    }
-
-    @Override
-    public void onRotate(int position) {
-        if (position < 0 || position >= photos.size()) {
-            return;
-        }
-        PhotoItem item = photos.get(position);
-        item.rotation = (item.rotation + 90) % 360;
-        adapter.notifyItemChanged(position);
+        PhotoItem item = photos.get(index);
+        String[] actions = {
+                getString(R.string.photo_action_rotate),
+                getString(R.string.photo_action_left),
+                getString(R.string.photo_action_right),
+                getString(R.string.photo_action_delete)
+        };
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(item.name != null && !item.name.isEmpty()
+                        ? item.name : getString(R.string.file_unknown))
+                .setItems(actions, (dialog, which) -> {
+                    if (which == 0) {
+                        item.rotation = (item.rotation + 90) % 360;
+                        adapter.notifyDataSetChanged();
+                    } else if (which == 1 && index > 0) {
+                        Collections.swap(photos, index, index - 1);
+                        updateUi();
+                    } else if (which == 2 && index < photos.size() - 1) {
+                        Collections.swap(photos, index, index + 1);
+                        updateUi();
+                    } else if (which == 3) {
+                        photos.remove(index);
+                        updateUi();
+                    }
+                })
+                .show();
     }
 
     @Override

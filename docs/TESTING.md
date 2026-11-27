@@ -31,21 +31,21 @@ Hasil (gambar 1600 × 1100, 2 halaman):
 
 Semua halaman memiliki satu XObject `/Im0` dengan filter `DCTDecode`, xref valid, dan metadata terbaca.
 
-## 3. Uji APK v1.2.0
+## 3. Uji APK v1.3.0
 
 ```
-BUILD SUCCESSFUL in 7m 06s
-2.441.088 byte (2,33 MB)
+BUILD SUCCESSFUL in 6m 30s
+2.507.760 byte (2,39 MB)
 ```
 
 | Pemeriksaan | Hasil |
 |---|---|
-| Versi | `1.2.0` (versionCode 3), minSdk 29, target 34 |
-| Activity | Main, Result, History, PdfTools, **PdfEditor** |
+| Versi | `1.3.0` (versionCode 4), minSdk 29, target 34 |
+| Activity | Main, Result, History, PdfTools, PdfEditor |
 | Izin | Hanya signature internal AndroidX; **tanpa INTERNET/CAMERA/storage** |
 | `apksigner verify` | Lulus |
 | `zipalign -c -v 4` | `Verification succesful` |
-| SHA-256 APK | `73BF11F3AB185524C1B1A0F84E0F41E645D540AF475F5673E60BCE8CB781AA12` |
+| SHA-256 APK | `547F9D3208428F5FD2E874A44C0B953B437164D931B451F5705167A6C192977A` |
 | Sertifikat SHA-256 | `5d5560c9f2eef23bb71ac6258cf908e3f9ee6195a2a5c050724a77caad9dd08d` |
 
 R8 + `shrinkResources`; enum `id.tipis.app.pdf.**` dikecualikan dari obfuscation karena namanya dipakai di preferensi.
@@ -90,6 +90,11 @@ Risiko sampai diuji di HP:
 - [ ] Kembali saat menyimpan tidak mematikan proses (tombol back diblokir).
 
 ### Umum
+- [ ] Bottom nav Foto ↔ Alat ↔ Riwayat, tidak menumpuk activity (back kembali wajar).
+- [ ] Foto: kartu Tambah + thumbnail bernomor, ketuk → aksi putar/geser/hapus.
+- [ ] Pengaturan dilipat, ringkasan berubah (`A4 · Normal · Warna`).
+- [ ] Alat: grid 2×2, kartu membuka picker yang benar.
+- [ ] Riwayat: thumbnail halaman 1 muncul, menu overflow berfungsi.
 - [ ] Mode pesawat: semua fitur tetap jalan.
 - [ ] Pengaturan → Aplikasi → TIPIS → Izin kosong.
 - [ ] Riwayat: buka, bagikan, ganti nama, hapus.

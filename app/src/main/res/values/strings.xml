@@ -3,8 +3,8 @@
     <string name="app_name">TIPIS</string>
     <string name="logo">TIPIS</string>
 
-    <string name="hero_title">Foto → PDF,\ntipis tanpa internet.</string>
-    <string name="hero_sub">Pilih target 100 KB atau 200 KB. Tipis mengompres otomatis, lalu menyimpan PDF ke HP-mu. Tanpa upload, tanpa akun.</string>
+    <string name="hero_title">Foto → PDF tipis.</string>
+    <string name="hero_sub">Target 100/200 KB, langsung tersimpan di HP. Tanpa upload, tanpa akun.</string>
     <string name="badge_offline" formatted="false">100% offline</string>
     <string name="badge_permission">0 izin</string>
     <string name="badge_ads">Tanpa iklan</string>
@@ -23,6 +23,7 @@
     <string name="target_1mb">1 MB</string>
     <string name="target_free">Bebas</string>
     <string name="target_help">Target = ukuran total PDF final. Tipis menurunkan kualitas otomatis agar muat.</string>
+    <string name="target_help_short">Target = ukuran total PDF final.</string>
 
     <string name="section_page">UKURAN HALAMAN</string>
     <string name="page_a4">A4</string>
@@ -194,4 +195,19 @@
     <string name="editor_image_error">Gambar tidak bisa dibaca.</string>
     <string name="editor_image_placed">Gambar ditempatkan</string>
     <string name="btn_edit_pdf">Edit PDF</string>
+
+    <!-- v1.3: navigasi & UX -->
+    <string name="nav_photo">Foto</string>
+    <string name="nav_tools">Alat</string>
+    <string name="nav_history">Riwayat</string>
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_summary">%1$s · %2$s · %3$s</string>
+    <string name="settings_toggle">Buka atau tutup pengaturan</string>
+    <string name="add_tile">Tambah</string>
+    <string name="photos_selected">%1$d foto dipilih</string>
+    <string name="photo_action_rotate">Putar 90°</string>
+    <string name="photo_action_left">Geser kiri</string>
+    <string name="photo_action_right">Geser kanan</string>
+    <string name="photo_action_delete">Hapus foto</string>
+    <string name="cd_more">Menu lainnya</string>
 </resources>

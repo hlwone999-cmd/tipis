@@ -1,7 +1,9 @@
 package id.tipis.app;
 
 import android.os.Bundle;
+import android.view.Menu;
 import android.view.View;
+import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -42,6 +44,7 @@ public final class HistoryActivity extends AppCompatActivity implements HistoryA
         recyclerView.setAdapter(adapter);
 
         findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        Nav.setup(this, R.id.navHistory);
     }
 
     @Override
@@ -73,14 +76,32 @@ public final class HistoryActivity extends AppCompatActivity implements HistoryA
     }
 
     @Override
-    public void onShare(PdfStore.PdfFile file) {
+    public void onMenu(PdfStore.PdfFile file, View anchor) {
+        PopupMenu popup = new PopupMenu(this, anchor);
+        Menu menu = popup.getMenu();
+        menu.add(0, 1, 0, R.string.btn_share);
+        menu.add(0, 2, 1, R.string.rename_title);
+        menu.add(0, 3, 2, R.string.delete_yes);
+        popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == 1) {
+                share(file);
+            } else if (item.getItemId() == 2) {
+                rename(file);
+            } else if (item.getItemId() == 3) {
+                confirmDelete(file);
+            }
+            return true;
+        });
+        popup.show();
+    }
+
+    private void share(PdfStore.PdfFile file) {
         if (!PdfIntents.share(this, file.uri)) {
             Toast.makeText(this, R.string.toast_share_failed, Toast.LENGTH_SHORT).show();
         }
     }
 
-    @Override
-    public void onRename(PdfStore.PdfFile file) {
+    private void rename(PdfStore.PdfFile file) {
         String base = file.name.toLowerCase(java.util.Locale.US).endsWith(".pdf")
                 ? file.name.substring(0, file.name.length() - 4) : file.name;
         InputDialog.show(this,
@@ -108,8 +129,7 @@ public final class HistoryActivity extends AppCompatActivity implements HistoryA
                 });
     }
 
-    @Override
-    public void onDelete(PdfStore.PdfFile file) {
+    private void confirmDelete(PdfStore.PdfFile file) {
         new MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.delete_title)
                 .setMessage(getString(R.string.delete_message, file.name))

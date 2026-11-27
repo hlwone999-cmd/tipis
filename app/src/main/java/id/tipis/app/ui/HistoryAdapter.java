@@ -4,6 +4,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -14,18 +15,15 @@ import java.util.List;
 import id.tipis.app.R;
 import id.tipis.app.data.PdfStore;
 import id.tipis.app.util.Fmt;
+import id.tipis.app.util.PdfPreview;
 
-/** Daftar PDF yang sudah dibuat. */
+/** Daftar PDF dengan pratinjau halaman 1 dan menu aksi. */
 public final class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.Holder> {
 
     public interface Listener {
         void onOpen(PdfStore.PdfFile file);
 
-        void onShare(PdfStore.PdfFile file);
-
-        void onRename(PdfStore.PdfFile file);
-
-        void onDelete(PdfStore.PdfFile file);
+        void onMenu(PdfStore.PdfFile file, View anchor);
     }
 
     private final List<PdfStore.PdfFile> items;
@@ -50,28 +48,32 @@ public final class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.Ho
         holder.name.setText(file.name);
         holder.meta.setText(Fmt.bytes(file.sizeBytes) + " · " + Fmt.date(file.dateAdded));
 
+        String tag = file.uri.toString();
+        holder.thumb.setTag(tag);
+        holder.thumb.setImageDrawable(null);
+        holder.fallback.setVisibility(View.VISIBLE);
+        PdfPreview.loadFirstPage(holder.itemView.getContext(), file.uri, 140, bitmap -> {
+            if (bitmap == null) {
+                return;
+            }
+            if (!tag.equals(holder.thumb.getTag())) {
+                bitmap.recycle();
+                return;
+            }
+            holder.thumb.setImageBitmap(bitmap);
+            holder.fallback.setVisibility(View.GONE);
+        });
+
         holder.itemView.setOnClickListener(v -> {
             int pos = holder.getBindingAdapterPosition();
             if (pos != RecyclerView.NO_POSITION) {
                 listener.onOpen(items.get(pos));
             }
         });
-        holder.share.setOnClickListener(v -> {
+        holder.more.setOnClickListener(v -> {
             int pos = holder.getBindingAdapterPosition();
             if (pos != RecyclerView.NO_POSITION) {
-                listener.onShare(items.get(pos));
-            }
-        });
-        holder.rename.setOnClickListener(v -> {
-            int pos = holder.getBindingAdapterPosition();
-            if (pos != RecyclerView.NO_POSITION) {
-                listener.onRename(items.get(pos));
-            }
-        });
-        holder.delete.setOnClickListener(v -> {
-            int pos = holder.getBindingAdapterPosition();
-            if (pos != RecyclerView.NO_POSITION) {
-                listener.onDelete(items.get(pos));
+                listener.onMenu(items.get(pos), holder.more);
             }
         });
     }
@@ -82,19 +84,19 @@ public final class HistoryAdapter extends RecyclerView.Adapter<HistoryAdapter.Ho
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
+        final ImageView thumb;
+        final ImageView fallback;
         final TextView name;
         final TextView meta;
-        final ImageButton share;
-        final ImageButton rename;
-        final ImageButton delete;
+        final ImageButton more;
 
         Holder(@NonNull View itemView) {
             super(itemView);
+            thumb = itemView.findViewById(R.id.imgThumb);
+            fallback = itemView.findViewById(R.id.imgFallback);
             name = itemView.findViewById(R.id.tvName);
             meta = itemView.findViewById(R.id.tvMeta);
-            share = itemView.findViewById(R.id.btnShare);
-            rename = itemView.findViewById(R.id.btnRename);
-            delete = itemView.findViewById(R.id.btnDelete);
+            more = itemView.findViewById(R.id.btnMore);
         }
     }
 }

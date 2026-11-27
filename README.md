@@ -6,7 +6,7 @@
   <a href="https://github.com/hlwone999-cmd/tipis/actions/workflows/android.yml"><img alt="Android CI" src="https://github.com/hlwone999-cmd/tipis/actions/workflows/android.yml/badge.svg"></a>
   <a href="https://github.com/hlwone999-cmd/tipis/releases"><img alt="Release" src="https://img.shields.io/github/v/release/hlwone999-cmd/tipis?color=C9F24B&amp;label=release"></a>
   <img alt="Android 10+" src="https://img.shields.io/badge/Android-10%2B-0E1116?logo=android&amp;logoColor=C9F24B">
-  <img alt="APK" src="https://img.shields.io/badge/APK-2.33%20MB-C9F24B?labelColor=0E1116">
+  <img alt="APK" src="https://img.shields.io/badge/APK-2.39%20MB-C9F24B?labelColor=0E1116">
 </p>
 
 # TIPIS
@@ -28,7 +28,7 @@ TIPIS mengubah foto dokumen (KTP, ijazah, struk, tugas) menjadi **satu PDF** den
 | Iklan | Ya | **Tidak ada** |
 | Akun | Sering wajib | **Tidak perlu** |
 | Target ukuran | Perkiraan | **Byte-level, 100/200/500 KB + custom** |
-| Ukuran APK | 30–100 MB | **2,33 MB** |
+| Ukuran APK | 30–100 MB | **2,39 MB** |
 
 **Bukti, bukan klaim:** `AndroidManifest.xml` proyek ini tidak memiliki `android.permission.INTERNET`. Kamu bisa cek sendiri di *Pengaturan → Aplikasi → TIPIS → Izin* — tidak ada izin sistem apa pun.
 
@@ -36,7 +36,7 @@ TIPIS mengubah foto dokumen (KTP, ijazah, struk, tugas) menjadi **satu PDF** den
 
 ---
 
-## Fitur (v1.2)
+## Fitur (v1.3)
 
 ### Foto → PDF
 - Pilih hingga **10 foto** dari galeri atau kamera, atur urutan, hapus, dan **putar 90°** per foto.
@@ -57,6 +57,12 @@ TIPIS mengubah foto dokumen (KTP, ijazah, struk, tugas) menjadi **satu PDF** den
 - Navigasi halaman; simpan sebagai PDF baru di `Download/Tipis/`.
 - Catatan: anotasi ditempel di atas halaman. Untuk mengganti teks asli, tutup dengan kotak putih lalu tulis teks baru — tanpa perlu convert ke Word.
 
+### Tampilan (baru di v1.3)
+- **Bottom navigation** Foto / Alat / Riwayat — pindah mode satu ketukan.
+- Foto tampil sebagai **filmstrip**; ketuk foto untuk putar, geser, atau hapus.
+- **Pengaturan dilipat** dengan ringkasan (`A4 · Normal · Warna`), tidak memenuhi layar.
+- Alat PDF berupa **grid 2×2**; riwayat menampilkan **pratinjau halaman 1**.
+
 ### Umum
 - Hasil disimpan ke **`Download/Tipis/`** lewat MediaStore (tanpa izin storage).
 - **Bagikan**, **buka**, **ganti nama**, dan **hapus** dari riwayat.
@@ -68,9 +74,9 @@ TIPIS mengubah foto dokumen (KTP, ijazah, struk, tugas) menjadi **satu PDF** den
 
 APK release tersedia di halaman [Releases](../../releases).
 
-- Android **10+** (API 29) · **2,33 MB** (2.441.088 byte)
-- APK ditandatangani; verifikasi dengan `apksigner verify --print-certs tipis-1.2.0.apk`
-- SHA-256: `73BF11F3AB185524C1B1A0F84E0F41E645D540AF475F5673E60BCE8CB781AA12`
+- Android **10+** (API 29) · **2,39 MB** (2.507.760 byte)
+- APK ditandatangani; verifikasi dengan `apksigner verify --print-certs tipis-1.3.0.apk`
+- SHA-256: `547F9D3208428F5FD2E874A44C0B953B437164D931B451F5705167A6C192977A`
 
 ---
 

@@ -70,7 +70,6 @@ public final class PdfToolsActivity extends AppCompatActivity {
         tvProgress = findViewById(R.id.tvProgress);
         chipCustom = findViewById(R.id.chipCustom);
 
-        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
         findViewById(R.id.cardCompress).setOnClickListener(v -> pickPdf(false, compressPicker));
         findViewById(R.id.cardMerge).setOnClickListener(v -> pickPdf(true, mergePicker));
         findViewById(R.id.cardSplit).setOnClickListener(v -> pickPdf(false, splitPicker));
@@ -78,6 +77,7 @@ public final class PdfToolsActivity extends AppCompatActivity {
 
         registerPickers();
         setupChips();
+        Nav.setup(this, R.id.navTools);
     }
 
     private void registerPickers() {

@@ -19,7 +19,7 @@
             android:paddingStart="20dp"
             android:paddingTop="10dp"
             android:paddingEnd="8dp"
-            android:paddingBottom="6dp">
+            android:paddingBottom="4dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -43,18 +43,6 @@
                 android:layout_weight="1" />
 
             <ImageButton
-                android:id="@+id/btnTools"
-                style="@style/Widget.Tipis.IconButton"
-                android:contentDescription="@string/cd_tools"
-                android:src="@drawable/ic_tools" />
-
-            <ImageButton
-                android:id="@+id/btnHistory"
-                style="@style/Widget.Tipis.IconButton"
-                android:contentDescription="@string/cd_history"
-                android:src="@drawable/ic_history" />
-
-            <ImageButton
                 android:id="@+id/btnInfo"
                 style="@style/Widget.Tipis.IconButton"
                 android:contentDescription="@string/cd_info"
@@ -74,9 +62,9 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 android:paddingStart="20dp"
-                android:paddingTop="8dp"
+                android:paddingTop="4dp"
                 android:paddingEnd="20dp"
-                android:paddingBottom="28dp">
+                android:paddingBottom="20dp">
 
                 <TextView
                     android:layout_width="match_parent"
@@ -87,16 +75,16 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:lineSpacingExtra="3dp"
+                    android:layout_marginTop="6dp"
+                    android:lineSpacingExtra="2dp"
                     android:text="@string/hero_sub"
                     android:textColor="@color/muted"
-                    android:textSize="14sp" />
+                    android:textSize="13sp" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="14dp"
+                    android:layout_marginTop="12dp"
                     android:orientation="horizontal">
 
                     <TextView
@@ -124,16 +112,18 @@
                     style="@style/TextAppearance.Tipis.Section"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="30dp"
+                    android:layout_marginTop="24dp"
                     android:text="@string/section_photos" />
 
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvPhotos"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
+                    android:layout_height="124dp"
                     android:layout_marginTop="10dp"
-                    android:nestedScrollingEnabled="false"
-                    android:overScrollMode="never" />
+                    android:clipToPadding="false"
+                    android:overScrollMode="never"
+                    android:scrollbars="none"
+                    android:visibility="gone" />
 
                 <LinearLayout
                     android:id="@+id/emptyState"
@@ -141,12 +131,15 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:background="@drawable/bg_add_dashed"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     android:gravity="center"
                     android:orientation="vertical"
                     android:paddingStart="24dp"
-                    android:paddingTop="24dp"
+                    android:paddingTop="22dp"
                     android:paddingEnd="24dp"
-                    android:paddingBottom="24dp">
+                    android:paddingBottom="22dp">
 
                     <ImageView
                         android:layout_width="28dp"
@@ -169,7 +162,6 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:gravity="center"
-                        android:lineSpacingExtra="2dp"
                         android:text="@string/empty_sub"
                         android:textColor="@color/muted"
                         android:textSize="12sp" />
@@ -215,7 +207,7 @@
                     style="@style/TextAppearance.Tipis.Section"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="30dp"
+                    android:layout_marginTop="24dp"
                     android:text="@string/section_target" />
 
                 <com.google.android.material.chip.ChipGroup
@@ -288,276 +280,15 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
-                    android:lineSpacingExtra="2dp"
                     android:text="@string/target_help"
                     android:textColor="@color/muted"
                     android:textSize="11sp" />
 
-                <TextView
-                    style="@style/TextAppearance.Tipis.Section"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:text="@string/section_pagesize" />
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chipPage"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:chipSpacingHorizontal="8dp"
-                    app:chipSpacingVertical="8dp"
-                    app:selectionRequired="true"
-                    app:singleSelection="true">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipAuto"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checkable="true"
-                        android:text="@string/page_auto"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipA4"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checkable="true"
-                        android:checked="true"
-                        android:text="@string/page_a4"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipF4"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checkable="true"
-                        android:text="@string/page_f4"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipLetter"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checkable="true"
-                        android:text="@string/page_letter"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipLegal"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checkable="true"
-                        android:text="@string/page_legal"
-                        android:textSize="13sp" />
-                </com.google.android.material.chip.ChipGroup>
-
-                <TextView
-                    style="@style/TextAppearance.Tipis.Section"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="22dp"
-                    android:text="@string/section_margin" />
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chipMargin"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:chipSpacingHorizontal="8dp"
-                    app:chipSpacingVertical="8dp"
-                    app:selectionRequired="true"
-                    app:singleSelection="true">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipMarginNone"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checkable="true"
-                        android:text="@string/margin_none"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipMarginSmall"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checkable="true"
-                        android:text="@string/margin_small"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipMarginNormal"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checkable="true"
-                        android:checked="true"
-                        android:text="@string/margin_normal"
-                        android:textSize="13sp" />
-                </com.google.android.material.chip.ChipGroup>
-
-                <TextView
-                    style="@style/TextAppearance.Tipis.Section"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="22dp"
-                    android:text="@string/section_filter" />
-
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/chipFilter"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    app:chipSpacingHorizontal="8dp"
-                    app:chipSpacingVertical="8dp"
-                    app:selectionRequired="true"
-                    app:singleSelection="true">
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipColor"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checkable="true"
-                        android:checked="true"
-                        android:text="@string/filter_color"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipGray"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checkable="true"
-                        android:text="@string/filter_gray"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipBw"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checkable="true"
-                        android:text="@string/filter_bw"
-                        android:textSize="13sp" />
-
-                    <com.google.android.material.chip.Chip
-                        android:id="@+id/chipEnhance"
-                        style="@style/Widget.Material3.Chip.Filter"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checkable="true"
-                        android:text="@string/filter_enhance"
-                        android:textSize="13sp" />
-                </com.google.android.material.chip.ChipGroup>
-
-                <LinearLayout
+                <!-- Pengaturan lanjutan (dilipat) -->
+                <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="18dp"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/filename_label"
-                            android:textColor="@color/ink"
-                            android:textSize="13sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tvFileName"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:ellipsize="middle"
-                            android:maxLines="1"
-                            android:text="@string/filename_auto"
-                            android:textColor="@color/muted"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnFileName"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/filename_change"
-                        android:textColor="@color/ink"
-                        android:textSize="13sp" />
-                </LinearLayout>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    app:cardBackgroundColor="@color/lime_soft"
-                    app:cardCornerRadius="20dp"
-                    app:cardElevation="0dp"
-                    app:strokeWidth="0dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:padding="16dp">
-
-                        <ImageView
-                            android:layout_width="22dp"
-                            android:layout_height="22dp"
-                            android:layout_marginTop="1dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_lock"
-                            android:tint="@color/ink" />
-
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:text="@string/privacy_title"
-                                android:textColor="@color/ink"
-                                android:textSize="14sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="3dp"
-                                android:lineSpacingExtra="2dp"
-                                android:text="@string/privacy_body"
-                                android:textColor="@color/ink_soft"
-                                android:textSize="12sp" />
-                        </LinearLayout>
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-
-                <com.google.android.material.card.MaterialCardView
-                    android:id="@+id/cardPdfTools"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:clickable="true"
-                    android:focusable="true"
                     app:cardBackgroundColor="@color/card"
                     app:cardCornerRadius="20dp"
                     app:cardElevation="0dp"
@@ -567,57 +298,332 @@
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal"
-                        android:padding="16dp">
+                        android:orientation="vertical">
 
-                        <FrameLayout
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:background="@drawable/bg_circle_lime">
+                        <LinearLayout
+                            android:id="@+id/settingsHeader"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:background="?attr/selectableItemBackground"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal"
+                            android:padding="14dp">
+
+                            <FrameLayout
+                                android:layout_width="36dp"
+                                android:layout_height="36dp"
+                                android:background="@drawable/bg_circle_lime">
+
+                                <ImageView
+                                    android:layout_width="18dp"
+                                    android:layout_height="18dp"
+                                    android:layout_gravity="center"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/ic_tools"
+                                    android:tint="@color/ink" />
+                            </FrameLayout>
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="12dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/settings_title"
+                                    android:textColor="@color/ink"
+                                    android:textSize="14sp"
+                                    android:textStyle="bold" />
+
+                                <TextView
+                                    android:id="@+id/tvSettingsSummary"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="1dp"
+                                    android:textColor="@color/muted"
+                                    android:textSize="11sp" />
+                            </LinearLayout>
 
                             <ImageView
-                                android:layout_width="22dp"
-                                android:layout_height="22dp"
-                                android:layout_gravity="center"
-                                android:contentDescription="@null"
-                                android:src="@drawable/ic_tools"
-                                android:tint="@color/ink" />
-                        </FrameLayout>
+                                android:id="@+id/imgSettingsChevron"
+                                android:layout_width="20dp"
+                                android:layout_height="20dp"
+                                android:contentDescription="@string/settings_toggle"
+                                android:src="@drawable/ic_chevron"
+                                android:tint="@color/muted" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/settingsContent"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:paddingStart="16dp"
+                            android:paddingEnd="16dp"
+                            android:paddingBottom="16dp"
+                            android:visibility="gone">
+
+                            <TextView
+                                style="@style/TextAppearance.Tipis.Section"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/section_pagesize" />
+
+                            <com.google.android.material.chip.ChipGroup
+                                android:id="@+id/chipPage"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                app:chipSpacingHorizontal="8dp"
+                                app:chipSpacingVertical="8dp"
+                                app:selectionRequired="true"
+                                app:singleSelection="true">
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipAuto"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checkable="true"
+                                    android:text="@string/page_auto"
+                                    android:textSize="13sp" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipA4"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checkable="true"
+                                    android:checked="true"
+                                    android:text="@string/page_a4"
+                                    android:textSize="13sp" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipF4"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checkable="true"
+                                    android:text="@string/page_f4"
+                                    android:textSize="13sp" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipLetter"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checkable="true"
+                                    android:text="@string/page_letter"
+                                    android:textSize="13sp" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipLegal"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checkable="true"
+                                    android:text="@string/page_legal"
+                                    android:textSize="13sp" />
+                            </com.google.android.material.chip.ChipGroup>
+
+                            <TextView
+                                style="@style/TextAppearance.Tipis.Section"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="16dp"
+                                android:text="@string/section_margin" />
+
+                            <com.google.android.material.chip.ChipGroup
+                                android:id="@+id/chipMargin"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                app:chipSpacingHorizontal="8dp"
+                                app:selectionRequired="true"
+                                app:singleSelection="true">
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipMarginNone"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checkable="true"
+                                    android:text="@string/margin_none"
+                                    android:textSize="13sp" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipMarginSmall"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checkable="true"
+                                    android:text="@string/margin_small"
+                                    android:textSize="13sp" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipMarginNormal"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checkable="true"
+                                    android:checked="true"
+                                    android:text="@string/margin_normal"
+                                    android:textSize="13sp" />
+                            </com.google.android.material.chip.ChipGroup>
+
+                            <TextView
+                                style="@style/TextAppearance.Tipis.Section"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="16dp"
+                                android:text="@string/section_filter" />
+
+                            <com.google.android.material.chip.ChipGroup
+                                android:id="@+id/chipFilter"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="6dp"
+                                app:chipSpacingHorizontal="8dp"
+                                app:selectionRequired="true"
+                                app:singleSelection="true">
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipColor"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checkable="true"
+                                    android:checked="true"
+                                    android:text="@string/filter_color"
+                                    android:textSize="13sp" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipGray"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checkable="true"
+                                    android:text="@string/filter_gray"
+                                    android:textSize="13sp" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipBw"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checkable="true"
+                                    android:text="@string/filter_bw"
+                                    android:textSize="13sp" />
+
+                                <com.google.android.material.chip.Chip
+                                    android:id="@+id/chipEnhance"
+                                    style="@style/Widget.Material3.Chip.Filter"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:checkable="true"
+                                    android:text="@string/filter_enhance"
+                                    android:textSize="13sp" />
+                            </com.google.android.material.chip.ChipGroup>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="14dp"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:text="@string/filename_label"
+                                        android:textColor="@color/ink"
+                                        android:textSize="13sp"
+                                        android:textStyle="bold" />
+
+                                    <TextView
+                                        android:id="@+id/tvFileName"
+                                        android:layout_width="match_parent"
+                                        android:layout_height="wrap_content"
+                                        android:layout_marginTop="2dp"
+                                        android:ellipsize="middle"
+                                        android:maxLines="1"
+                                        android:text="@string/filename_auto"
+                                        android:textColor="@color/muted"
+                                        android:textSize="12sp" />
+                                </LinearLayout>
+
+                                <com.google.android.material.button.MaterialButton
+                                    android:id="@+id/btnFileName"
+                                    style="@style/Widget.Material3.Button.TextButton"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:text="@string/filename_change"
+                                    android:textColor="@color/ink"
+                                    android:textSize="13sp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    app:cardBackgroundColor="@color/lime_soft"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="14dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:contentDescription="@null"
+                            android:src="@drawable/ic_lock"
+                            android:tint="@color/ink" />
 
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="12dp"
+                            android:layout_marginStart="10dp"
                             android:layout_weight="1"
                             android:orientation="vertical">
 
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:text="@string/tools_title"
+                                android:text="@string/privacy_title"
                                 android:textColor="@color/ink"
-                                android:textSize="14sp"
+                                android:textSize="13sp"
                                 android:textStyle="bold" />
 
                             <TextView
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/tools_sub"
-                                android:textColor="@color/muted"
+                                android:layout_marginTop="1dp"
+                                android:text="@string/privacy_body"
+                                android:textColor="@color/ink_soft"
                                 android:textSize="11sp" />
                         </LinearLayout>
-
-                        <ImageView
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/ic_chevron"
-                            android:tint="@color/muted" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
-
             </LinearLayout>
         </ScrollView>
 
@@ -627,32 +633,51 @@
             android:layout_height="wrap_content"
             android:background="@color/card"
             android:elevation="12dp"
-            android:orientation="vertical"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
             android:paddingStart="20dp"
             android:paddingTop="10dp"
             android:paddingEnd="20dp"
-            android:paddingBottom="16dp">
+            android:paddingBottom="10dp">
 
-            <TextView
-                android:id="@+id/tvSummary"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:text="@string/summary_zero"
-                android:textColor="@color/muted"
-                android:textSize="12sp" />
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tvSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/summary_zero"
+                    android:textColor="@color/ink"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/target_help_short"
+                    android:textColor="@color/muted"
+                    android:textSize="10sp" />
+            </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCreate"
                 style="@style/Widget.Tipis.Button"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:layout_marginTop="6dp"
+                android:layout_width="wrap_content"
+                android:layout_height="50dp"
                 android:enabled="false"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
                 android:text="@string/btn_create"
-                android:textSize="16sp"
+                android:textSize="15sp"
                 app:icon="@drawable/ic_pdf"
                 app:iconTint="@color/white" />
         </LinearLayout>
+
+        <include layout="@layout/view_bottom_nav" />
     </LinearLayout>
 
     <!-- Progress overlay -->
