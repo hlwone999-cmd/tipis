@@ -175,7 +175,7 @@
     <string name="tool_edit_desc">Tambah teks, TTD, sorot, dan tutup teks.</string>
     <string name="editor_title">Edit PDF</string>
     <string name="editor_page">Halaman %1$d/%2$d</string>
-    <string name="editor_note">Ketuk teks tambahan untuk mengubahnya. Gunakan Ganti untuk menutup teks asli lalu menulis penggantinya.</string>
+    <string name="editor_note">Ketuk baris teks mana pun untuk mengubahnya. Teks yang tidak terdeteksi bisa ditutup dengan Tutup lalu tambah teks.</string>
     <string name="editor_text">Teks</string>
     <string name="editor_highlight">Sorot</string>
     <string name="editor_whiteout">Tutup</string>
@@ -185,7 +185,8 @@
     <string name="editor_save">Simpan PDF</string>
     <string name="editor_text_title">Tambah teks</string>
     <string name="editor_text_hint">Tulis teks…</string>
-    <string name="editor_text_helper">Ketuk teks tambahan untuk mengubahnya.</string>
+    <string name="editor_text_helper">Baris teks yang diketuk akan ditutup lalu diganti.</string>
+    <string name="editor_ocr_wait">Mendeteksi teks halaman ini, coba lagi sebentar…</string>
     <string name="editor_replace">Ganti</string>
     <string name="editor_replace_title">Ganti teks asli</string>
     <string name="editor_replace_hint">Teks pengganti…</string>

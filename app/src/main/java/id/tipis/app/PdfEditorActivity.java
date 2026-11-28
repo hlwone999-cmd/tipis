@@ -41,6 +41,7 @@ import java.util.concurrent.Executors;
 
 import id.tipis.app.data.PdfStore;
 import id.tipis.app.editor.EditMark;
+import id.tipis.app.editor.OcrText;
 import id.tipis.app.editor.PdfEditView;
 import id.tipis.app.pdf.JpegCompressor;
 import id.tipis.app.pdf.PdfBuilder;
@@ -58,6 +59,13 @@ public final class PdfEditorActivity extends AppCompatActivity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Handler main = new Handler(Looper.getMainLooper());
     private final List<List<EditMark>> pageMarks = new ArrayList<>();
+    private final List<List<OcrText.Line>> ocrLines = new ArrayList<>();
+    private final List<Boolean> ocrRunning = new ArrayList<>();
+
+    private boolean hasPendingTap;
+    private float pendingTapX;
+    private float pendingTapY;
+    private int pendingTapPage = -1;
 
     private Uri sourceUri;
     private File cacheFile;
@@ -121,7 +129,7 @@ public final class PdfEditorActivity extends AppCompatActivity {
         editView.setListener(new PdfEditView.Listener() {
             @Override
             public void onTextTap(float x, float y, int editingIndex) {
-                showTextDialog(x, y, editingIndex);
+                handleTextTap(x, y, editingIndex);
             }
 
             @Override
@@ -213,9 +221,10 @@ public final class PdfEditorActivity extends AppCompatActivity {
         }
     }
 
-    private void showTextDialog(float x, float y, int editingIndex) {
-        boolean editing = editingIndex >= 0;
-        String initial = editing ? editView.textAt(editingIndex) : "";
+    private void showTextDialog(float x, float y, int editingIndex, OcrText.Line ocrLine) {
+        boolean editing = editingIndex >= 0 || ocrLine != null;
+        String initial = ocrLine != null ? ocrLine.text
+                : editingIndex >= 0 ? editView.textAt(editingIndex) : "";
         InputDialog.show(this,
                 getString(editing ? R.string.editor_edit_text_title : R.string.editor_text_title),
                 getString(R.string.editor_text_hint),
@@ -225,12 +234,85 @@ public final class PdfEditorActivity extends AppCompatActivity {
                 value -> value.trim().isEmpty()
                         ? getString(R.string.editor_text_empty) : null,
                 value -> {
-                    if (editing) {
+                    if (ocrLine != null) {
+                        editView.addReplacement(ocrLine.x1, ocrLine.y1, ocrLine.x2, ocrLine.y2, value);
+                    } else if (editingIndex >= 0) {
                         editView.replaceTextAt(editingIndex, value);
                     } else {
                         editView.addText(x, y, value);
                     }
                 });
+    }
+
+    /** Ketuk teks: prioritaskan anotasi sendiri, lalu baris hasil OCR. */
+    private void handleTextTap(float x, float y, int editingIndex) {
+        if (editingIndex >= 0) {
+            showTextDialog(x, y, editingIndex, null);
+            return;
+        }
+        if (currentPage < 0 || currentPage >= ocrLines.size()) {
+            showTextDialog(x, y, -1, null);
+            return;
+        }
+        List<OcrText.Line> lines = ocrLines.get(currentPage);
+        if (lines.isEmpty() && ocrRunning.get(currentPage)) {
+            hasPendingTap = true;
+            pendingTapX = x;
+            pendingTapY = y;
+            pendingTapPage = currentPage;
+            toast(getString(R.string.editor_ocr_wait));
+            return;
+        }
+        OcrText.Line hit = findLine(lines, x, y);
+        showTextDialog(x, y, -1, hit);
+    }
+
+    private OcrText.Line findLine(List<OcrText.Line> lines, float x, float y) {
+        OcrText.Line best = null;
+        float bestDistance = Float.MAX_VALUE;
+        for (OcrText.Line line : lines) {
+            float pad = 0.012f;
+            if (x >= line.x1 - pad && x <= line.x2 + pad
+                    && y >= line.y1 - pad && y <= line.y2 + pad) {
+                float cx = (line.x1 + line.x2) / 2f;
+                float cy = (line.y1 + line.y2) / 2f;
+                float distance = (x - cx) * (x - cx) + (y - cy) * (y - cy);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = line;
+                }
+            }
+        }
+        return best;
+    }
+
+    private void startOcr(int index, Bitmap pageBitmap) {
+        if (index < 0 || index >= ocrLines.size() || ocrRunning.get(index)) {
+            return;
+        }
+        Bitmap copy;
+        try {
+            copy = pageBitmap.copy(Bitmap.Config.ARGB_8888, false);
+        } catch (Throwable t) {
+            copy = null;
+        }
+        if (copy == null) {
+            return;
+        }
+        ocrRunning.set(index, true);
+        OcrText.recognize(copy, lines -> {
+            if (index < ocrLines.size() && index < ocrRunning.size()) {
+                ocrRunning.set(index, false);
+                ocrLines.set(index, lines);
+            }
+            if (destroyed) {
+                return;
+            }
+            if (hasPendingTap && pendingTapPage == index && currentPage == index) {
+                hasPendingTap = false;
+                handleTextTap(pendingTapX, pendingTapY, -1);
+            }
+        });
     }
 
     private void showReplaceDialog(float x1, float y1, float x2, float y2) {
@@ -288,6 +370,8 @@ public final class PdfEditorActivity extends AppCompatActivity {
             }
             for (int i = 0; i < pageCount; i++) {
                 pageMarks.add(new ArrayList<>());
+                ocrLines.add(new ArrayList<>());
+                ocrRunning.add(false);
             }
             currentPage = 0;
             overlay.setVisibility(View.GONE);
@@ -357,6 +441,7 @@ public final class PdfEditorActivity extends AppCompatActivity {
                 currentBitmap = bitmap;
                 editView.setPage(bitmap, pageMarks.get(requested));
                 tvPage.setText(getString(R.string.editor_page, requested + 1, pageCount));
+                startOcr(requested, bitmap);
             });
         });
     }

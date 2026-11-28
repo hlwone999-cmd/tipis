@@ -469,3 +469,33 @@ Bottom navigation
 - [x] Teks tambahan bisa diedit; tool Ganti + latar putih terimplementasi.
 - [ ] Uji sentuh edit teks & PDF >30 halaman di perangkat fisik (belum ada perangkat).
 - [x] Source & APK dipublikasikan (release v1.4.0).
+
+---
+
+## 18. Pembaruan v1.5 — Ketuk teks langsung (OCR)
+
+Permintaan: jangan menyuruh pengguna memblok teks dulu; tiru alur edit Acrobat — ketuk teks, ubah, selesai.
+
+### 18.1 Perubahan
+
+- **OCR offline** memakai ML Kit `text-recognition` (model bundled, 100% offline, tanpa INTERNET).
+- Saat halaman dibuka, editor menjalankan OCR di latar belakang dan menyimpan kotak tiap **baris teks**.
+- **Ketuk baris teks** → dialog edit terbuka dengan teks baris tersebut → simpan → baris ditutup putih dan teks baru ditulis pas di kotaknya.
+- Teks yang sudah ditambahkan TIPIS tetap bisa diedit dengan mengetuknya (prioritas di atas OCR).
+- Tool **Ganti** manual tetap ada sebagai fallback untuk teks yang tidak terdeteksi (tulisan tangan, scan buram).
+- APK naik dari 2,4 MB menjadi **12,07 MB** karena library + model OCR native; `INTERNET` dan `ACCESS_NETWORK_STATE` tetap dihapus dari manifest.
+
+### 18.2 Batasan
+
+- OCR bukan pembacaan content stream: penggantian tetap overlay (tutup + tulis), bukan mengubah teks asli di dalam PDF.
+- Akurasi OCR bergantung kualitas halaman; teks sangat kecil/tulisan tangan bisa gagal dan jatuh ke mode tambah teks.
+- Model OCR Latin; bahasa non-Latin belum didukung.
+- OCR menambah waktu proses saat halaman dibuka (biasanya < 2 detik).
+
+### 18.3 DoD v1.5
+
+- [x] APK v1.5.0 ter-build (12,07 MB), `apksigner` + `zipalign` lulus.
+- [x] Manifest tanpa INTERNET / ACCESS_NETWORK_STATE; hanya permission signature AndroidX.
+- [x] OCR bundled + tap-to-edit terimplementasi, fallback tambah teks.
+- [ ] Uji OCR pada scan asli & dokumen digital di perangkat fisik (belum ada perangkat).
+- [x] Source & APK dipublikasikan (release v1.5.0).

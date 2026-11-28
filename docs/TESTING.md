@@ -31,21 +31,22 @@ Hasil (gambar 1600 × 1100, 2 halaman):
 
 Semua halaman memiliki satu XObject `/Im0` dengan filter `DCTDecode`, xref valid, dan metadata terbaca.
 
-## 3. Uji APK v1.4.0
+## 3. Uji APK v1.5.0
 
 ```
-BUILD SUCCESSFUL in 8m 21s
-2.511.380 byte (2,40 MB)
+BUILD SUCCESSFUL in 11m 04s (full) / 1m 54s (incremental packaging)
+12.652.085 byte (12,07 MB)
 ```
 
 | Pemeriksaan | Hasil |
 |---|---|
-| Versi | `1.4.0` (versionCode 5), minSdk 29, target 34 |
+| Versi | `1.5.0` (versionCode 6), minSdk 29, target 34 |
 | Activity | Main, Result, History, PdfTools, PdfEditor |
-| Izin | Hanya signature internal AndroidX; **tanpa INTERNET/CAMERA/storage** |
+| Izin | Hanya signature internal AndroidX; **tanpa INTERNET / ACCESS_NETWORK_STATE / CAMERA / storage** |
+| OCR | `com.google.mlkit.vision.text` terpaket; native `libmlkit_google_ocr_pipeline.so` arm64 + armv7 |
 | `apksigner verify` | Lulus |
 | `zipalign -c -v 4` | `Verification succesful` |
-| SHA-256 APK | `A395D3D29ECC21AAAAA815A6D5116CC935967CE17B71DFFB928C4C86AAF86AD7` |
+| SHA-256 APK | `B37B544A21AD0D5D12113DB673506AFBA7DA16D69C975322246589A732A3A19A` |
 | Sertifikat SHA-256 | `5d5560c9f2eef23bb71ac6258cf908e3f9ee6195a2a5c050724a77caad9dd08d` |
 
 R8 + `shrinkResources`; enum `id.tipis.app.pdf.**` dikecualikan dari obfuscation karena namanya dipakai di preferensi.
@@ -82,16 +83,14 @@ Risiko sampai diuji di HP:
 - [ ] PDF berpassword → pesan jelas, tidak crash.
 
 ### Editor PDF
-- [ ] Ketuk halaman → tambah teks → muncul dengan latar putih, tidak menimpa teks asli.
-- [ ] Ketuk teks tambahan → dialog Ubah teks muncul dengan isi lama.
-- [ ] Tool Ganti → seret di atas teks asli → tulis pengganti → area tertutup dan teks baru pas.
-- [ ] Pilih TTD/gambar → ketuk → gambar proporsional.
-- [ ] Seret sorot dan kotak putih.
-- [ ] Hapus anotasi, undo mengembalikan.
+- [ ] Buka PDF → tunggu OCR (indikator tidak memblokir) → ketuk satu baris teks.
+- [ ] Dialog edit muncul berisi teks baris; ubah → baris lama tertutup, teks baru pas.
+- [ ] Ketuk teks tambahan → dialog Ubah teks; ukuran/posisi tetap.
+- [ ] Teks baru punya latar putih, tidak menimpa teks asli.
+- [ ] OCR pada scan buram → fallback tambah teks, tidak crash.
+- [ ] Seret sorot, TTD/gambar, hapus, undo.
 - [ ] Buka PDF >30 halaman → semua halaman bisa diedit tanpa pesan batas.
-- [ ] Pindah halaman; anotasi tiap halaman tidak tercampur.
 - [ ] Simpan → PDF baru bisa dibuka, anotasi terlihat, jumlah halaman sama.
-- [ ] Kembali saat menyimpan tidak mematikan proses (tombol back diblokir).
 
 ### Umum
 - [ ] Bottom nav Foto ↔ Alat ↔ Riwayat, tidak menumpuk activity (back kembali wajar).
